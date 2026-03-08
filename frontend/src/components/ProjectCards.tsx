@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 
 // TODO: 
 // 1. Replace with Sanity query (Or any Headless CMS)
-// 2. Change cards to be placed one after the other on both left and right shifting
+// 2. Change cards to be placed one after the other on left shifting
 
 type Project = {
   title: string;
@@ -29,8 +29,6 @@ const projectItems: Project[] = [
 
 function ProjectCards() {
 
-  
-
   const [shift, setShift] = useState(0);
   const [shifted, setShifted] = useState(false);
   const [cardWidth, setCardWidth] = useState(200.0);
@@ -42,7 +40,7 @@ function ProjectCards() {
   ]);
   
   const containerRef = useRef<HTMLDivElement>(null);
-  const animatingRef = useRef(false); // Used to allow shift when active shift animation is complete
+  const animatingRef = useRef(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -54,14 +52,19 @@ function ProjectCards() {
   const rightShift = () => {
     if (!cardRef.current || animatingRef.current) return;
 
-    // Lock carousel to prevent overlapping animations
     animatingRef.current = true; 
-    setShifted(false); // Temporarily disable transition to update DOM instantly
+    
+    setShifted(false);
 
     b1 = c3 === projectItems.length - 1 ? 0 : c3 + 1;
 
     // Add buffer card for smooth shift animation
-    setDisplayItem([projectItems[c1], projectItems[c2], projectItems[c3], projectItems[b1]]);
+    setDisplayItem([
+        projectItems[c1],
+        projectItems[c2],
+        projectItems[c3],
+        projectItems[b1]
+      ]);
     
     setShift((prevShift) => prevShift - cardWidth);
 
@@ -71,7 +74,11 @@ function ProjectCards() {
       c3 = b1;
 
       // Remove buffer card after animation completes
-      setDisplayItem([projectItems[c1], projectItems[c2], projectItems[c3]]);
+      setDisplayItem([
+        projectItems[c1],
+        projectItems[c2],
+        projectItems[c3]
+      ]);
 
       // Re-enable transition for next animation
       setShifted(true);
@@ -83,16 +90,61 @@ function ProjectCards() {
     };
 
     if (containerRef.current) {
-      containerRef.current.addEventListener("transitionend", handleAnimationEnd, { once: true });
+      containerRef.current.addEventListener(
+        "transitionend", 
+        handleAnimationEnd, 
+        { once: true }
+      );
     }
   }
 
-  
+
   const leftShift = () => {
-    if (!cardRef.current) return;
+    if (!cardRef.current || animatingRef.current) return;
 
+    animatingRef.current = true;
 
-  }
+    setShifted(true);
+
+    b1 = c1 === 0 ? projectItems.length - 1 : c1 - 1;
+
+    // Add buffer card to the front
+    setDisplayItem([
+      projectItems[b1],
+      projectItems[c1],
+      projectItems[c2],
+      projectItems[c3]
+    ]);
+
+    // Move container left instantly so c1 is still visible
+    setShift(-cardWidth);
+
+    requestAnimationFrame(() => {
+      setShifted(false);
+      setShift(0);
+    });
+
+    const handleAnimationEnd = () => {
+      c3 = c2;
+      c2 = c1;
+      c1 = b1;
+
+      setDisplayItem([
+        projectItems[c1],
+        projectItems[c2],
+        projectItems[c3]
+      ]);
+
+      setShift(0);
+      animatingRef.current = false;
+    };
+
+    containerRef.current?.addEventListener(
+      "transitionend",
+      handleAnimationEnd,
+      { once: true }
+    );
+  };
 
 
   return (
