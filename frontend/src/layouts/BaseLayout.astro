@@ -1,7 +1,7 @@
 ---
 import NavCustom from "../components/NavCustom.astro";
-import ProjectCardsRevolve from "../components/ProjectCardsRevolve.tsx";
 import ProjectCards from "../components/ProjectCards.tsx";
+import EffectWIP from "../components/EffectWIP.tsx";
 
 const { title } = Astro.props;
 ---
@@ -19,12 +19,15 @@ const { title } = Astro.props;
       <NavCustom />
     </header>
     <main>
-        <div class="flex flex-col items-center w-full">
+
+        <!-- <div class="flex flex-col items-center w-full">
           <h1 class="pt-32 text-7xl font-bold tracking-wider">Hello I'm David Huerta</h1>
           <h2 class="text-center text-2xl w-1/3 pt-10">This is my Computer science Portfolio here is where youll see my journey and growth through the computer science world (Filler Text).</h2>
-        </div>
+        </div> -->
 
-        <ProjectCards client:only="react" />
+        <!-- <ProjectCards client:only="react" /> -->
+
+        <EffectWIP client:only="react" />
 
     </main>
   </body>
