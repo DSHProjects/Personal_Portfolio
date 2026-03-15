@@ -1,18 +1,24 @@
 import type { Vertex2D, Vertex3D } from "../types/geometry";
 
 export class Triangle {
+  
+  // Used when placing triangles in grid patter and want to keep track
+  row: number = 0;
+  col: number = 0;
 
-  CAMERA_Z = 500;
-  FOCAL_LENGTH = 400;
+  smoothing = 0.01;
 
-  position: Vertex3D;
+  cameraZ;
+  focalLength;
+
+  position: Vertex2D;
   vertices: Vertex3D[];
   angleX = 0;
   angleY = 0;
   angleZ = 0;
 
   constructor(x: number, y: number, length: number, cameraZ: number, focalLength:number) {
-    this.position = { x, y, z: 0 };
+    this.position = { x, y };
 
     const L = length;
     const h = Math.sqrt(3) / 2 * L;
@@ -23,8 +29,8 @@ export class Triangle {
       { x: L / 2, y: -h / 3, z: 0 },
     ];
 
-    this.CAMERA_Z = cameraZ;
-    this.FOCAL_LENGTH = focalLength;
+    this.cameraZ = cameraZ;
+    this.focalLength = focalLength;
   }
 
   rotateX(v: Vertex3D, a: number): Vertex3D {
@@ -53,7 +59,7 @@ export class Triangle {
   }
 
   project(v: Vertex3D): Vertex2D {
-    const scale = this.FOCAL_LENGTH / (this.FOCAL_LENGTH + v.z);
+    const scale = this.focalLength / (this.focalLength + v.z);
     return { x: v.x * scale, y: v.y * scale };
   }
 
@@ -61,7 +67,7 @@ export class Triangle {
     const mouse3D = {
       x: -mouse.x,
       y: mouse.y,
-      z: this.CAMERA_Z
+      z: this.cameraZ
     };
 
     const dir = {
@@ -70,23 +76,22 @@ export class Triangle {
       z: mouse3D.z
     };
 
-    const distance = Math.sqrt(dir.x**2 + dir.y**2 + dir.z**2);
+    const distance = Math.sqrt(dir.x**2 + dir.y**2);
 
-    const smoothing = 0.05;
-    if (distance < 600) {
+    if (distance < 250) {
       const targetY = Math.atan2(-dir.x, dir.z);
       const targetX = Math.atan2(dir.y, dir.z);
 
-      this.angleY += (targetY - this.angleY) * smoothing;
-      this.angleX += (targetX - this.angleX) * smoothing;
+      this.angleY += (targetY - this.angleY) * this.smoothing;
+      this.angleX += (targetX - this.angleX) * this.smoothing;
     }
     else if (distance > 1) {
 
       const targetY = Math.atan2(0, dir.z);
       const targetX = Math.atan2(0, dir.z);
 
-      this.angleY += (targetY - this.angleY) * smoothing;
-      this.angleX += (targetX - this.angleX) * smoothing;
+      this.angleY += (targetY - this.angleY) * this.smoothing;
+      this.angleX += (targetX - this.angleX) * this.smoothing;
 
     }
   }
@@ -94,8 +99,6 @@ export class Triangle {
   draw(ctx: CanvasRenderingContext2D) {
     const rotated = this.vertices.map(v => this.rotate(v));
     const projected = rotated.map(v => this.project(v));
-
-    ctx.strokeStyle = "red";
 
     ctx.beginPath();
     ctx.moveTo(projected[0].x + this.position.x, projected[0].y + this.position.y);
