@@ -2,15 +2,6 @@ import { useRef, useEffect, useState } from "react";
 import { Triangle } from "../engine/Triangle.ts";
 
 /* =========================================================
-   CANVAS SETTINGS
-   ========================================================= */
-
-const CANVAS = {
-  width: 1600,
-  height: 1000
-};
-
-/* =========================================================
    CAMERA / PROJECTION SETTINGS
    ========================================================= */
 
@@ -25,9 +16,9 @@ const CAMERA = {
    ========================================================= */
 
 const GRID = {
-  rows: 10,
-  cols: 20,
-  triangleLength: 100,
+  rows: 11,
+  cols: 21,
+  triangleLength: 80,
 
   offsetX: 0,
   offsetY: 30,
@@ -36,7 +27,7 @@ const GRID = {
    * Amount each row shrinks horizontally.
    * Creates a diagonal triangular layout.
    */
-  diagonalScale: 0
+  diagonalScale: 3
 };
 
 /* =========================================================
@@ -55,28 +46,39 @@ const COLOR = {
 
 function EffectWIP() {
 
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const mouseRef = useRef({ x: 0, y: 0 });
 
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
+  const mouseRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
 
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const container = containerRef.current;
+
+    if (!canvas || !container) return;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const resizeObserver = new ResizeObserver(entries => {
+      const rect = entries[0].contentRect;
+
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    });
+
+    resizeObserver.observe(container);
+
     const triangles = createTriangleGrid();
 
     const handleMouseMove = createMouseHandler(canvas);
-    canvas.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mousemove", handleMouseMove);
 
     function draw() {
-      if (!ctx) return;
+      if (!ctx || !canvas) return;
 
-      ctx.clearRect(0, 0, CANVAS.width, CANVAS.height);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       for (const tri of triangles) {
 
@@ -94,7 +96,8 @@ function EffectWIP() {
     draw();
 
     return () => {
-      canvas.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mousemove", handleMouseMove);
+      resizeObserver.disconnect();
     };
 
   }, []);
@@ -112,7 +115,6 @@ function EffectWIP() {
       const y = e.clientY - rect.top;
 
       mouseRef.current = { x, y };
-      setMouse({ x, y });
     };
   }
 
@@ -192,12 +194,15 @@ function EffectWIP() {
      ========================================================= */
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="border-2"
-      width={CANVAS.width}
-      height={CANVAS.height}
-    />
+    <div
+      ref={containerRef}
+      style={{ width: "100%", height: "100%" }}
+    >
+      <canvas
+        ref={canvasRef}
+        className="w-full h-full"
+      />
+    </div>
   );
 }
 
