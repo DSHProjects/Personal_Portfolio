@@ -1,54 +1,94 @@
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect } from "react";
 import { Triangle } from "../engine/Triangle.ts";
+import { Camera } from "../engine/Camera.ts";
 
 /* =========================================================
    CAMERA / PROJECTION SETTINGS
+   Controls perspective projection used by all triangles.
    ========================================================= */
 
-const CAMERA = {
-  z: 200,
-  focalLength: 250
-};
+/**
+ * Camera settings for 3D projection.
+ *
+ * @param z - Distance of the camera from the scene along the Z-axis. 
+ *            Larger values push the camera further back and reduce perspective distortion.
+ * @param focalLength - The focal length of the camera. 
+ *                      Larger values zoom in; smaller values zoom out.
+ */
+const CAMERA = new Camera(200, 300);
 
 /* =========================================================
    GRID SETTINGS
-   Controls how the triangle grid is generated.
+   Defines the triangular grid layout.
    ========================================================= */
 
+/**
+ * GRID configuration for the triangle grid.
+ *
+ * @property rows - Number of rows in the grid.
+ * @property cols - Number of columns in the first row.
+ * @property triangleLength - Side length of each triangle.
+ * @property offsetX - Horizontal offset applied to the entire grid.
+ * @property offsetY - Vertical offset applied to the entire grid.
+ * @property diagonalScale - Amount each row shortens horizontally. 
+ *                           Produces a diagonal triangular effect.
+ *
+ * Example usage:
+ *   GRID.rows = 12;
+ *   GRID.cols = 25;
+ *   GRID.diagonalScale = 2;
+ */
 const GRID = {
-  rows: 11,
-  cols: 21,
+  rows: 10,
+  cols: 20,
   triangleLength: 80,
-
   offsetX: 0,
   offsetY: 30,
-
-  /**
-   * Amount each row shrinks horizontally.
-   * Creates a diagonal triangular layout.
-   */
-  diagonalScale: 3
+  diagonalScale: 0
 };
 
 /* =========================================================
-   COLOR SETTINGS
-   Controls the diagonal gradient.
+   COLOR / GRADIENT SETTINGS
+   Controls the color gradient across the triangle grid.
    ========================================================= */
 
+/**
+ * COLOR configuration for the triangle gradient.
+ *
+ * @property start - RGB color at the start of the gradient (object with r,g,b properties).
+ * @property end - RGB color at the end of the gradient (object with r,g,b properties).
+ * @property angle - Direction of the gradient in degrees. 
+ *                   0 = horizontal (left → right), 90 = vertical (top → bottom), 45 = diagonal.
+ * @property strength - Controls how aggressively the gradient shifts toward the end color.
+ *                      1   = linear
+ *                      >1  = slower start, faster finish
+ *                      <1  = faster start
+ *
+ * Example usage:
+ *   COLOR.angle = 90;       // vertical gradient
+ *   COLOR.strength = 2.5;   // more aggressive shift toward end color
+ */
 const COLOR = {
-  start: { r: 255, g: 0, b: 0 }, // top-left
-  end: { r: 0, g: 0, b: 255 }    // bottom-right
+  start: { r: 255, g: 0, b: 0 },
+  end: { r: 0, g: 0, b: 255 },
+  angle: 45,
+  strength: 2.6
 };
 
 /* =========================================================
    EFFECT COMPONENT
+   Canvas-based animated triangle grid.
    ========================================================= */
 
 function EffectWIP() {
 
+  /** Container used to track size */
   const containerRef = useRef<HTMLDivElement | null>(null);
+
+  /** Canvas element */
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
+  /** Mouse position stored in a ref to avoid rerenders */
   const mouseRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
@@ -61,7 +101,13 @@ function EffectWIP() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    /* -----------------------------------------------------
+       Resize Handling
+       Keeps the canvas matched to the container size.
+       ----------------------------------------------------- */
+
     const resizeObserver = new ResizeObserver(entries => {
+
       const rect = entries[0].contentRect;
 
       canvas.width = rect.width;
@@ -70,19 +116,31 @@ function EffectWIP() {
 
     resizeObserver.observe(container);
 
+    /* -----------------------------------------------------
+       Scene Setup
+       ----------------------------------------------------- */
+
     const triangles = createTriangleGrid();
+
+    /* -----------------------------------------------------
+       Mouse Handling
+       ----------------------------------------------------- */
 
     const handleMouseMove = createMouseHandler(canvas);
     window.addEventListener("mousemove", handleMouseMove);
 
-    function draw() {
+    /* -----------------------------------------------------
+       Animation Loop
+       ----------------------------------------------------- */
+
+    function render() {
       if (!ctx || !canvas) return;
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       for (const tri of triangles) {
 
-        const t = getDiagonalGradientValue(tri.row, tri.col);
+        const t = getGradientValue(tri.row, tri.col);
 
         ctx.strokeStyle = getGradientColor(t);
 
@@ -90,23 +148,31 @@ function EffectWIP() {
         tri.draw(ctx);
       }
 
-      requestAnimationFrame(draw);
+      requestAnimationFrame(render);
     }
 
-    draw();
+    render();
+
+    /* -----------------------------------------------------
+       Cleanup
+       ----------------------------------------------------- */
 
     return () => {
+
       window.removeEventListener("mousemove", handleMouseMove);
       resizeObserver.disconnect();
+
     };
 
   }, []);
 
   /* =========================================================
      MOUSE HANDLING
+     Tracks mouse position relative to the canvas.
      ========================================================= */
 
   function createMouseHandler(canvas: HTMLCanvasElement) {
+
     return (e: MouseEvent) => {
 
       const rect = canvas.getBoundingClientRect();
@@ -120,7 +186,8 @@ function EffectWIP() {
 
   /* =========================================================
      GRID GENERATION
-     Creates the triangular grid layout.
+     Produces a triangular grid layout using equilateral
+     triangle spacing.
      ========================================================= */
 
   function createTriangleGrid(): Triangle[] {
@@ -128,41 +195,65 @@ function EffectWIP() {
     const triangles: Triangle[] = [];
 
     const L = GRID.triangleLength;
+
+    /** Height of equilateral triangle */
     const h = Math.sqrt(3) / 2 * L;
 
+    /** Number of columns per row (shrinks each row) */
     let gridCol = GRID.cols;
 
     for (let r = 0; r < GRID.rows; r++) {
 
       for (let c = 0; c < gridCol; c++) {
 
-        const x = (c / 2) * L + (r % 2) * (L / 2) + GRID.offsetX;
-        const y = r * h + GRID.offsetY;
+        /**
+         * Horizontal positioning:
+         *
+         * - triangles shift half-width every other row
+         * - creates interlocking triangular tiling
+         */
+        const x =
+          (c / 2) * L +
+          (r % 2) * (L / 2) +
+          GRID.offsetX;
 
-        const tri = new Triangle(
-          x,
-          y,
-          L,
-          CAMERA.z,
-          CAMERA.focalLength
-        );
+        /**
+         * Vertical positioning
+         */
+        const y =
+          r * h +
+          GRID.offsetY;
 
-        // store grid position for gradient
+        const tri = new Triangle(x, y, L, CAMERA);
+
+        /** Store grid coordinates for gradient calculation */
         tri.row = r;
         tri.col = c;
 
+        /**
+         * Flip every other triangle so the grid alternates
+         * between upward and downward triangles.
+         */
         if ((r + c) % 2 === 0) {
+
           tri.angleZ = Math.PI;
           tri.position.y += h / 3;
+
         }
 
+        /**
+         * Offset even rows horizontally to maintain tiling.
+         */
         if (r % 2 === 0) {
+
           tri.position.x += L / 2;
+
         }
 
         triangles.push(tri);
       }
 
+      /** Shrink the row width to form the diagonal grid */
       gridCol -= GRID.diagonalScale;
     }
 
@@ -171,20 +262,45 @@ function EffectWIP() {
 
   /* =========================================================
      COLOR HELPERS
+     Generates a diagonal gradient across the grid.
      ========================================================= */
 
-  function getDiagonalGradientValue(row: number, col: number) {
+  function getGradientValue(row: number, col: number) {
 
-    const maxDiag = (GRID.rows - 1) + (GRID.cols - 1);
+    const angleRad = (COLOR.angle * Math.PI) / 180;
 
-    return (row + col) / maxDiag;
+    const dirX = Math.cos(angleRad);
+    const dirY = Math.sin(angleRad);
+
+    const maxX = GRID.cols - 1;
+    const maxY = GRID.rows - 1;
+
+    // normalize row/col into 0–1 space
+    const x = col / maxX;
+    const y = row / maxY;
+
+    // project onto gradient direction
+    let t = x * dirX + y * dirY;
+
+    // normalize result to 0–1
+    t = (t + 1) / 2;
+
+    // apply strength curve
+    t = Math.pow(t, COLOR.strength);
+
+    return Math.min(1, Math.max(0, t));
   }
 
   function getGradientColor(t: number) {
 
-    const r = Math.floor(COLOR.start.r * (1 - t) + COLOR.end.r * t);
-    const g = Math.floor(COLOR.start.g * (1 - t) + COLOR.end.g * t);
-    const b = Math.floor(COLOR.start.b * (1 - t) + COLOR.end.b * t);
+    const r =
+      Math.floor(COLOR.start.r * (1 - t) + COLOR.end.r * t);
+
+    const g =
+      Math.floor(COLOR.start.g * (1 - t) + COLOR.end.g * t);
+
+    const b =
+      Math.floor(COLOR.start.b * (1 - t) + COLOR.end.b * t);
 
     return `rgb(${r},${g},${b})`;
   }
