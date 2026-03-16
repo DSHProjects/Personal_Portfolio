@@ -1,4 +1,5 @@
 import { useRef, useEffect } from "react";
+import { DiagonalDirection } from "../engine/DiagonalDirection.ts";
 import { Triangle } from "../engine/Triangle.ts";
 import { Camera } from "../engine/Camera.ts";
 
@@ -32,7 +33,8 @@ const CAMERA = new Camera(200, 300);
  * @property offsetY - Vertical offset applied to the entire grid.
  * @property diagonalScale - Amount each row shortens horizontally. 
  *                           Produces a diagonal triangular effect.
- *
+ * @property diagonalDirection - The corner where cutoff ends.
+ * 
  * Example usage:
  *   GRID.rows = 12;
  *   GRID.cols = 25;
@@ -40,11 +42,12 @@ const CAMERA = new Camera(200, 300);
  */
 const GRID = {
   rows: 10,
-  cols: 20,
+  cols: 21,
   triangleLength: 80,
   offsetX: 0,
   offsetY: 30,
-  diagonalScale: 0
+  diagonalScale: 2,
+  diagonalDirection: DiagonalDirection.BottomRight
 };
 
 /* =========================================================
@@ -195,66 +198,67 @@ function EffectWIP() {
     const triangles: Triangle[] = [];
 
     const L = GRID.triangleLength;
-
-    /** Height of equilateral triangle */
     const h = Math.sqrt(3) / 2 * L;
-
-    /** Number of columns per row (shrinks each row) */
-    let gridCol = GRID.cols;
 
     for (let r = 0; r < GRID.rows; r++) {
 
-      for (let c = 0; c < gridCol; c++) {
+      const cutoff = r * GRID.diagonalScale;
 
-        /**
-         * Horizontal positioning:
-         *
-         * - triangles shift half-width every other row
-         * - creates interlocking triangular tiling
-         */
+      for (let c = 0; c < GRID.cols; c++) {
+
+        /* -------------------------------------------
+          Diagonal masking
+          ------------------------------------------- */
+
+        switch (GRID.diagonalDirection) {
+
+          case DiagonalDirection.BottomLeft:
+            if (c < cutoff) continue;
+            break;
+
+          case DiagonalDirection.BottomRight:
+            if (c > GRID.cols - cutoff) continue;
+            break;
+
+          case DiagonalDirection.TopLeft:
+            if (c < (GRID.rows - r) * GRID.diagonalScale) continue;
+            break;
+
+          case DiagonalDirection.TopRight:
+            if (c > GRID.cols - (GRID.rows - r) * GRID.diagonalScale) continue;
+            break;
+
+        }
+
+        /* -------------------------------------------
+          Positioning
+          ------------------------------------------- */
+
         const x =
           (c / 2) * L +
           (r % 2) * (L / 2) +
           GRID.offsetX;
 
-        /**
-         * Vertical positioning
-         */
         const y =
           r * h +
           GRID.offsetY;
 
         const tri = new Triangle(x, y, L, CAMERA);
 
-        /** Store grid coordinates for gradient calculation */
         tri.row = r;
         tri.col = c;
 
-        /**
-         * Flip every other triangle so the grid alternates
-         * between upward and downward triangles.
-         */
         if ((r + c) % 2 === 0) {
-
           tri.angleZ = Math.PI;
           tri.position.y += h / 3;
-
         }
 
-        /**
-         * Offset even rows horizontally to maintain tiling.
-         */
         if (r % 2 === 0) {
-
           tri.position.x += L / 2;
-
         }
 
         triangles.push(tri);
       }
-
-      /** Shrink the row width to form the diagonal grid */
-      gridCol -= GRID.diagonalScale;
     }
 
     return triangles;
