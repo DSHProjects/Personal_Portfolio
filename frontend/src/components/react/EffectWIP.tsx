@@ -86,17 +86,17 @@ function EffectWIP() {
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      for (const field of fields) {
-
-        field.update(mouseRef.current);
-        field.draw(ctx);
-
-      }
-
       for (const star of stars) {
 
         star.update();
         star.draw(ctx);
+
+      }
+
+      for (const field of fields) {
+
+        field.update(mouseRef.current);
+        field.draw(ctx);
 
       }
 
