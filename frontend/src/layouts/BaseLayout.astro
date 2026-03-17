@@ -1,8 +1,10 @@
 ---
-import NavCustom from "../components/NavCustom.astro";
-import ProjectCards from "../components/ProjectCards.tsx";
-import EffectWIP from "../components/EffectWIP.tsx";
-import GradientButton from "../components/GradientButton.astro";
+import NavCustom from "../components/astro/NavCustom.astro";
+
+import EffectWIP from "../components/react/EffectWIP.tsx";
+import GradientButton from "../components/astro/GradientButton.astro";
+import TeckLogos from "../components/astro/TechLogos.astro"
+
 
 const { title } = Astro.props;
 ---
@@ -21,6 +23,10 @@ const { title } = Astro.props;
     </header>
     <main class="flex flex-col">
 
+      <div class="absolute w-full -z-10">
+        <EffectWIP client:only="react" />
+      </div>
+
       <div class="flex flex-col gap-10 mt-60">
         <div class="flex flex-col items-center w-full">
           <h1 class="pt-32 text-7xl font-bold tracking-wider">Hello, I'm David Huerta</h1>
@@ -28,7 +34,7 @@ const { title } = Astro.props;
         </div>
 
         <!-- Button Container -->
-        <div class="flex gap-4">
+        <div class="flex gap-10 justify-center">
           <GradientButton
             text="View Projects"
             fromColor="red"
@@ -42,21 +48,10 @@ const { title } = Astro.props;
             link="/contact"
           />
         </div>
-      </div>
 
-
-
-      <div class="absolute w-full h-full -z-10">
-        <EffectWIP client:only="react" />
-      </div>
-
-      <div class="mt-200">
-        <ProjectCards client:only="react" />
-      </div>
-      
-
-
-        
+        <div class="flex gap-4 justify-center pt-5">
+          <TeckLogos />
+        </div>
 
     </main>
   </body>

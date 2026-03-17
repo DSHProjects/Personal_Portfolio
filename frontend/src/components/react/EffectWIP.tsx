@@ -1,7 +1,8 @@
 import { useRef, useEffect } from "react";
-import { Camera } from "../engine/Camera";
-import { TriangleField } from "../engine/TriangleField";
-import { createTriangleFields } from "../scenes/createTriangleFields";
+import { Camera } from "../../engine/Camera";
+import { TriangleField } from "../../engine/TriangleField";
+import { createTriangleFields } from "../../scenes/createTriangleFields";
+import { Star } from "../../engine/Star.ts";
 
 const CAMERA = new Camera(150, 300);
 
@@ -30,15 +31,36 @@ function EffectWIP() {
       canvas.height = rect.height;
 
       fields = createTriangleFields(canvas, CAMERA);
+
+      // Create stars when loaded
+      for (let i = 0; i < 500; i++) {
+        stars.push(createStar(canvas.width, canvas.height, canvas.getBoundingClientRect().left, canvas.getBoundingClientRect().top));
+      }
+
     });
 
     resizeObserver.observe(container);
+
+    /* ------------------------------------------------ */
+    /* Create Star Helper                               */
+    /* ------------------------------------------------ */
+
+    function createStar(width: number, height: number, left: number, top: number) {
+      let x: number, y: number;
+
+      x = Math.random() + 1 * width + left;
+      y = Math.random() + 1 * height + top;
+
+      return new Star(x, y);
+    }
 
     /* ------------------------------------------------ */
     /* Create Multiple Fields                           */
     /* ------------------------------------------------ */
 
     let fields: TriangleField[] = [];
+
+    let stars: Star[] = [];
 
     /* ------------------------------------------------ */
     /* Mouse Tracking                                   */
@@ -68,6 +90,13 @@ function EffectWIP() {
 
         field.update(mouseRef.current);
         field.draw(ctx);
+
+      }
+
+      for (const star of stars) {
+
+        star.update();
+        star.draw(ctx);
 
       }
 

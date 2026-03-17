@@ -13,8 +13,8 @@ export type GridConfig = {
 };
 
 export type ColorConfig = {
-  start: { r: number; g: number; b: number }
-  end: { r: number; g: number; b: number }
+  start: { r: number; g: number; b: number; a?: number }
+  end: { r: number; g: number; b: number; a?: number }
   angle: number
   strength: number
 };
@@ -139,7 +139,12 @@ export class TriangleField {
     const g = Math.floor(this.color.start.g * (1 - t) + this.color.end.g * t);
     const b = Math.floor(this.color.start.b * (1 - t) + this.color.end.b * t);
 
-    return `rgb(${r},${g},${b})`;
+    // interpolate alpha
+    const aStart = this.color.start.a ?? 1;
+    const aEnd = this.color.end.a ?? 1;
+    const a = aStart * (1 - t) + aEnd * t;
+
+    return `rgba(${r},${g},${b},${a})`;
   }
 
   /* ------------------------------------------------ */
