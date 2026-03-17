@@ -17,7 +17,7 @@ export class Triangle {
   angleY = 0;
   angleZ = 0;
 
-  smoothing = 0.01;
+  smoothing = 0.02;
   interactionRadius = 250;
 
   camera: Camera;

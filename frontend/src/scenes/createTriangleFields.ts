@@ -11,12 +11,12 @@ export function createTriangleFields(
 
     new TriangleField(
       {
-        rows: 10,
-        cols: 21,
-        triangleLength: 80,
+        rows: 8,
+        cols: 51,
+        triangleLength: 70,
         offsetX: 0,
         offsetY: 30,
-        diagonalScale: 2,
+        diagonalScale: 7,
         diagonalDirection: DiagonalDirection.BottomRight
       },
       {
@@ -31,16 +31,16 @@ export function createTriangleFields(
     new TriangleField(
       {
         rows: 8,
-        cols: 17,
+        cols: 51,
         triangleLength: 70,
 
         /** right align grid */
-        offsetX: (canvas.width - 70 * (17 / 2)) - 35,
+        offsetX: (canvas.width - 70 * (51 / 2)) - 35,
 
         /** bottom align grid */
         offsetY: (canvas.height - 70 * 8),
 
-        diagonalScale: 2,
+        diagonalScale: 6,
         diagonalDirection: DiagonalDirection.TopLeft
       },
       {

@@ -1,10 +1,9 @@
 import { useRef, useEffect } from "react";
 import { Camera } from "../engine/Camera";
 import { TriangleField } from "../engine/TriangleField";
-import { DiagonalDirection } from "../engine/DiagonalDirection";
 import { createTriangleFields } from "../scenes/createTriangleFields";
 
-const CAMERA = new Camera(200, 300);
+const CAMERA = new Camera(150, 300);
 
 function EffectWIP() {
 
