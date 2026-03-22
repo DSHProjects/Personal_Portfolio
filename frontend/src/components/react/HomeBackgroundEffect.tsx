@@ -1,7 +1,7 @@
 import { useRef, useEffect } from "react";
-import { Camera } from "../../engine/Camera";
-import { TriangleField } from "../../engine/TriangleField";
-import { createTriangleFields } from "../../scenes/createTriangleFields";
+import { Camera } from "../../engine/Camera.ts";
+import { TriangleField } from "../../engine/TriangleField.ts";
+import { createTriangleFields } from "../../scenes/createTriangleFields.ts";
 import { Star } from "../../engine/Star.ts";
 
 const CAMERA = new Camera(150, 300);
@@ -33,6 +33,7 @@ function EffectWIP() {
       fields = createTriangleFields(canvas, CAMERA);
 
       // Create stars when loaded
+      stars = [];
       for (let i = 0; i < 500; i++) {
         stars.push(createStar(canvas.width, canvas.height, canvas.getBoundingClientRect().left, canvas.getBoundingClientRect().top));
       }
