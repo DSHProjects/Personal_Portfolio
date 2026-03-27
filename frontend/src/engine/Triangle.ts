@@ -1,9 +1,9 @@
 import type { Vertex2D, Vertex3D } from "../types/geometry";
 
 import { rotate } from "./Rotation";
-import { project } from "./Projection";
 import { createEquilateralTriangle } from "./Geometry";
 import { Camera } from "./Camera";
+import { projectInto } from "./Projection";
 
 export class Triangle {
 
@@ -21,6 +21,18 @@ export class Triangle {
   interactionRadius = 250;
 
   camera: Camera;
+
+  rotated: Vertex3D[] = [
+    { x: 0, y: 0, z: 0 },
+    { x: 0, y: 0, z: 0 },
+    { x: 0, y: 0, z: 0 }
+  ];
+
+  projected: Vertex2D[] = [
+    { x: 0, y: 0 },
+    { x: 0, y: 0 },
+    { x: 0, y: 0 }
+  ];
 
   constructor(
     x: number,
@@ -63,32 +75,33 @@ export class Triangle {
   }
 
   draw(ctx: CanvasRenderingContext2D) {
+    // Rotate vertices into reusable rotated array
+    for (let i = 0; i < 3; i++) {
+      const r = rotate(this.vertices[i], this.angleX, this.angleY, this.angleZ);
+      this.rotated[i].x = r.x;
+      this.rotated[i].y = r.y;
+      this.rotated[i].z = r.z;
+    }
 
-    const rotated = this.vertices.map(v =>
-      rotate(v, this.angleX, this.angleY, this.angleZ)
-    );
+    // Project vertices into reusable projected array (no new objects)
+    for (let i = 0; i < 3; i++) {
+      projectInto(this.rotated[i], this.camera.focalLength, this.projected[i]);
+    }
 
-    const projected = rotated.map(v =>
-      project(v, this.camera.focalLength)
-    );
-
+    // Draw triangle
     ctx.beginPath();
-
     ctx.moveTo(
-      projected[0].x + this.position.x,
-      projected[0].y + this.position.y
+      this.projected[0].x + this.position.x,
+      this.projected[0].y + this.position.y
     );
-
     ctx.lineTo(
-      projected[1].x + this.position.x,
-      projected[1].y + this.position.y
+      this.projected[1].x + this.position.x,
+      this.projected[1].y + this.position.y
     );
-
     ctx.lineTo(
-      projected[2].x + this.position.x,
-      projected[2].y + this.position.y
+      this.projected[2].x + this.position.x,
+      this.projected[2].y + this.position.y
     );
-
     ctx.closePath();
     ctx.stroke();
   }

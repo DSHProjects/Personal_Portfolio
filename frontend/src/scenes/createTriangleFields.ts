@@ -20,10 +20,10 @@ export function createTriangleFields(
         diagonalDirection: DiagonalDirection.BottomRight
       },
       {
-        start: { r: 255, g: 0, b: 0, a: 1 },
-        end: { r: 0, g: 0, b: 255, a: 0 },
-        angle: 45,
-        strength: 2.6
+        start: { r: 255, g: 0, b: 255, a: 1 },
+        end: { r: 0, g: 0, b: 255, a: 0.8 },
+        angle: 40,
+        strength: 3
       },
       camera
     ),
@@ -34,24 +34,20 @@ export function createTriangleFields(
         cols: 51,
         triangleLength: 70,
 
-        /** right align grid */
         offsetX: (canvas.width - 70 * (51 / 2)) - 35,
-
-        /** bottom align grid */
         offsetY: (canvas.height - 70 * 7),
 
         diagonalScale: 6,
         diagonalDirection: DiagonalDirection.TopLeft
       },
       {
-        start: { r: 0, g: 255, b: 120, a: 1 },
-        end: { r: 255, g: 255, b: 0, a: 0 },
-        angle: 220,
-        strength: 0.12
+        start: { r: 0, g: 255, b: 0, a: 0.8 },
+        end: { r: 0, g: 255, b: 255, a: 0.8 },
+        angle: 215,
+        strength: 0.05
       },
       camera
     )
 
   ];
-
 }

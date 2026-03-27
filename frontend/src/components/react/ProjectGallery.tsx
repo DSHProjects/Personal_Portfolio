@@ -10,37 +10,49 @@ function Gallery() {
 
   const gallery = useRef<HTMLDivElement | null>(null);
 
-  // persist across renders
   const location = useRef([0,1,2,3,4,5,6,7]);
   const isAnimating = useRef(false);
+  const upperScale = useRef(1.1);
+  const lowerScale = useRef(0.9);
 
   function q(query: string): HTMLElement[] {
     return gsap.utils.toArray(query, gallery.current) as HTMLElement[];
   }
 
   useGSAP(() => {
-    const cards = q('.card');
-    const frames = q('.card-frame');
-    const container = q('.cards-container')[0];
 
     const updatePosition = () => {
+
+      const cards = q('.card');
+      const frames = q('.card-frame');
+      const container = q('.cards-container')[0];
+
+      const card = cards[0];
+      const naturalWidth = card.offsetWidth;
+
+      const scale = (container.offsetWidth / 3) / naturalWidth
+
+      upperScale.current = scale * 1.1;
+      lowerScale.current = scale * 0.8;
+
       const offset = frames[0].getBoundingClientRect().width;
 
-      gsap.set(cards, { scale: 0.9 });
+      gsap.set(cards, { scale: lowerScale.current });
 
       gsap.set(cards[location.current[3]], {
-        scale: 1.1,
+        scale: upperScale.current,
       });
-
+      
       gsap.set(container, {
         x: -offset * 2,
         opacity: 1
       });
     };
 
+    
+
     updatePosition();
     window.addEventListener('resize', updatePosition);
-
     return () => window.removeEventListener('resize', updatePosition);
   }, []);
 
@@ -91,24 +103,23 @@ function Gallery() {
 
     // scale (same timing)
     tl.to(cards, {
-      scale: (i) => (i === location.current[3] ? 1.1 : 0.9),
+      scale: (i) => (i === location.current[3] ? upperScale.current : lowerScale.current),
       duration: 0.4,
       ease: 'power1.inOut'
     }, 0);
+
   }
 
   return (
-    <div className="relative flex overflow-hidden" ref={gallery}>
+    <div className="relative flex" ref={gallery}>
       <div className="cards-container flex w-full opacity-0">
         {test.map((item, index) => (
-          <div className="card-frame p-10 min-w-1/3 max-w-1/3" key={index}>
-            <article className="card group relative flex p-10 rounded-[2.5rem] overflow-hidden">
-
-              {/* Gradient border */}
-              <div className="absolute inset-0 rounded-[2.5rem] p-px bg-linear-to-br from-white/20 via-white/5 to-transparent" />
+          <div className="card-frame relative flex min-w-1/3 items-center justify-center" key={index}>
+            
+            <article className="card group relative flex min-w-200 p-10 rounded-[2.5rem] border overflow-hidden">
 
               {/* Inner background */}
-              <div className="absolute inset-px rounded-[2.5rem] bg-[#0b0f1a]/90 backdrop-blur-xl" />
+              <div className="absolute inset-px rounded-[2.5rem] bg-[rgb(0,0,20)] backdrop-blur-xl" />
 
               {/* Glow layers */}
               <div className="absolute inset-0 pointer-events-none">
