@@ -4,6 +4,7 @@ import NavCustom from "../components/react/NavCustom.tsx";
 import Home from "./Home.astro";
 import Project from "./Project.astro";
 import About from "./About.astro";
+import Contact from "./Contact.astro";
 
 const { title } = Astro.props;
 ---
@@ -16,16 +17,21 @@ const { title } = Astro.props;
   </head>
 
   <body class="bg-black text-amber-50 overflow-x-hidden">
+    
 
-    <header class="fixed flex flex-row-reverse w-full tracking-wider z-10">
+    <header class="fixed flex flex-row-reverse w-full tracking-wider z-20">
       <NavCustom client:only="react"/>
     </header>
 
-    <main class="flex flex-col">
+    <main class="relative flex flex-col">
+
+      <div class="absolute inset-0 -z-10 opacity-70 bg-[linear-gradient(to_right,#ffffff22_1px,transparent_1px),linear-gradient(to_bottom,#ffffff22_1px,transparent_1px)] bg-[size:40px_40px]"></div>
+
 
       <Home />
       <Project />
       <About />
+      <Contact />
 
     </main>
   </body>

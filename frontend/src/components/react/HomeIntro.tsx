@@ -2,19 +2,28 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
-import GradientButton from "./GradientButton.tsx";
-import TechLogos from "./TechLogos.tsx";
+import GradientButton from "./GradientButton";
+import TechLogos from "./TechLogos";
 
 gsap.registerPlugin(useGSAP);
 
-function HomeIntro() {
+// ----------------------------
+// CMS-ready content object
+// ----------------------------
+const content = {
+  greeting: ["Hello,", "I'm", "David", "Huerta"],
+  subtitle: "This is my Computer science Portfolio here is where you'll see my journey and growth through the computer science world (Filler Text).",
+  buttons: [
+    { text: "View Projects", fromColor: "red", toColor: "purple", link: "/projects" },
+    { text: "Contact Me", fromColor: "cyan", toColor: "purple", link: "/contact" },
+  ]
+};
 
+function HomeIntro() {
   const root = useRef<HTMLDivElement | null>(null);
 
   /**
-   * Utility to query elements within the navbar root
-   * @param query CSS selector
-   * @returns Array of HTMLElements matching the selector
+   * Utility to query elements within the root
    */
   function q(query: string): HTMLElement[] {
     return gsap.utils.toArray(query, root.current) as HTMLElement[];
@@ -28,13 +37,13 @@ function HomeIntro() {
     const buttons = root.current.querySelectorAll(".btn-anim");
     const logos = root.current.querySelectorAll(".tech-stack");
 
-    // SET EVERYTHING FIRST (initial state)
+    // INITIAL STATE
     gsap.set(spans, { y: "100%" });
     gsap.set(subtitle, { y: "100%" });
     gsap.set(buttons, { y: "100%", opacity: 0 });
-    gsap.set(logos, {opacity: 0, scale: 0.7});
+    gsap.set(logos, { opacity: 0, scale: 0.7 });
 
-    // THEN animate with timeline
+    // TIMELINE ANIMATION
     const tl = gsap.timeline();
 
     tl.to(spans, {
@@ -64,49 +73,43 @@ function HomeIntro() {
 
   }, []);
 
-
   return (
     <div className="flex flex-col gap-10" ref={root}>
+      {/* Greeting */}
       <div className="flex flex-col items-center w-full">
         <h1 className="text-7xl font-bold tracking-wider overflow-hidden">
-          <span className="inline-block pr-5">Hello,</span>
-          <span className="inline-block pr-5">I'm</span>
-          <span className="inline-block pr-5">David</span>
-          <span className="inline-block pr-5">Huerta</span>
+          {content.greeting.map((word, i) => (
+            <span key={i} className="inline-block pr-5">{word}</span>
+          ))}
         </h1>
+
+        {/* Subtitle */}
         <h2 className="text-center text-2xl w-1/2 pt-10 flex flex-wrap justify-center gap-2">
-          {"This is my Computer science Portfolio here is where youll see my journey and growth through the computer science world (Filler Text)."
-            .split(" ")
-            .map((word, i) => (
-              <span key={i} className="inline-block overflow-hidden">
-                <span className="inline-block">{word}</span>
-              </span>
-            ))}
+          {content.subtitle.split(" ").map((word, i) => (
+            <span key={i} className="inline-block overflow-hidden">
+              <span className="inline-block">{word}</span>
+            </span>
+          ))}
         </h2>
       </div>
-      <div className="flex gap-10 justify-center">
-        <div className="overflow-hidden">
-          <div className="btn-anim inline-block">
-            <GradientButton
-              text="View Projects"
-              fromColor="red"
-              toColor="purple"
-              link="/projects"
-            />
-          </div>
-        </div>
 
-        <div className="overflow-hidden">
-          <div className="btn-anim inline-block">
-            <GradientButton
-              text="Contact Me"
-              fromColor="cyan"
-              toColor="purple"
-              link="/contact"
-            />
+      {/* Buttons */}
+      <div className="flex gap-10 justify-center">
+        {content.buttons.map((btn, i) => (
+          <div key={i} className="overflow-hidden">
+            <div className="btn-anim inline-block">
+              <GradientButton
+                text={btn.text}
+                fromColor={btn.fromColor}
+                toColor={btn.toColor}
+                link={btn.link}
+              />
+            </div>
           </div>
-        </div>
+        ))}
       </div>
+
+      {/* Tech Logos */}
       <div className="tech-stack flex gap-4 justify-center pt-5">
         <TechLogos />
       </div>
@@ -115,4 +118,3 @@ function HomeIntro() {
 }
 
 export default HomeIntro;
-

@@ -2,51 +2,70 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
+import CodeIcon from "../../assets/icons/code-tag-icon.svg";
+import StyleIcon from "../../assets/icons/paint-brush-icon.svg";
+import ProblemIcon from "../../assets/icons/lightbulb-icon.svg";
+
 gsap.registerPlugin(useGSAP);
 
-function AboutCards() {
+interface Card {
+  title: string;
+  icon: string;
+}
 
+const cardsData: Card[] = [
+  {
+    title: "Developer",
+    icon: CodeIcon.src,
+  },
+  {
+    title: "Designer",
+    icon: StyleIcon.src,
+  },
+  {
+    title: "Problem Solver",
+    icon: ProblemIcon.src,
+  },
+];
+
+// ALL styling lives here (Tailwind-safe)
+const cardStyles = [
+  {
+    border: "border border-cyan-400",
+    text: "from-cyan-300 to-blue-500",
+    shadow: "shadow-[0_0_60px_rgba(0,255,255,0.2)]",
+    hover: "hover:shadow-[0_0_150px_rgba(0,255,255,0.3)]",
+    icon: "drop-shadow-[0_0_10px_rgba(0,255,255,0.5)]",
+  },
+  {
+    border: "border border-purple-400",
+    text: "from-purple-300 to-pink-500",
+    shadow: "shadow-[0_0_60px_rgba(168,85,247,0.2)]",
+    hover: "hover:shadow-[0_0_150px_rgba(168,85,247,0.3)]",
+    icon: "drop-shadow-[0_0_10px_rgba(168,85,247,0.5)]",
+  },
+  {
+    border: "border border-green-400",
+    text: "from-green-300 to-emerald-500",
+    shadow: "shadow-[0_0_60px_rgba(34,197,94,0.2)]",
+    hover: "hover:shadow-[0_0_150px_rgba(34,197,94,0.35)]",
+    icon: "drop-shadow-[0_0_10px_rgba(34,197,94,0.5)]",
+  },
+];
+
+function AboutCards() {
   const root = useRef<HTMLDivElement | null>(null);
 
-  /**
-   * Utility to query elements within the navbar root
-   * @param query CSS selector
-   * @returns Array of HTMLElements matching the selector
-   */
-  function q(query: string): HTMLElement[] {
-    return gsap.utils.toArray(query, root.current) as HTMLElement[];
-  }
-
-  let temp = [1,2,3];
-
-  function moveToFrontByIndex(arr: any[], index: number) {
-    if (index < 0 || index >= arr.length) return arr; // invalid index
-    const [item] = arr.splice(index, 1); // remove the element
-    arr.unshift(item);                   // add it to the front
-    return arr;
-  }
-
-  // =====================
-  // Start Of Animation
-  // =====================
   useGSAP(() => {
     const cards = gsap.utils.toArray<HTMLElement>(".info-card");
 
     gsap.set(root.current, { perspective: 10000 });
 
-    const spacing = 110;
-
-    // =====================
-    // ORDER (source of truth)
-    // =====================
+    const spacing = 190;
     let order = cards.map((_, i) => i);
 
-    // =====================
-    // RENDER FUNCTION
-    // =====================
     const render = () => {
       gsap.killTweensOf(cards);
-
       const tl = gsap.timeline();
 
       order.forEach((cardIndex, position) => {
@@ -58,15 +77,11 @@ function AboutCards() {
 
         tl.fromTo(
           card,
+          { x: currentX, y: currentY, z: currentZ },
           {
-            x: currentX,
-            y: currentY,
-            z: currentZ,
-          },
-          {
-            x: position * spacing,
-            y: 500 + position * 20,
-            z: -position * 1000,
+            x: position * spacing - spacing / 2,
+            y: position * 50,
+            z: -position * 1500,
             zIndex: -position,
             rotateX: 20,
             rotateY: -50,
@@ -78,56 +93,66 @@ function AboutCards() {
       });
     };
 
-    // initial layout
     render();
 
-    // =====================
-    // CLICK HANDLER
-    // =====================
     cards.forEach((card, i) => {
       card.addEventListener("click", () => {
-
-        // remove clicked card from current order
-        order = order.filter(index => index !== i);
-
-        // put it at FRONT (visually RIGHT)
+        order = order.filter((index) => index !== i);
         order.unshift(i);
-
         render();
       });
     });
-
   }, []);
-  
 
   return (
-    <div className="relative flex flex-col w-1/2" ref={root}>
+    <div className="relative flex flex-col w-260 h-130" ref={root}>
+      {cardsData.map((card, index) => {
+        const style = cardStyles[index]; // ✅ correct usage
 
-      {temp.map((index) => (
-        <div
-          key={index}
-          className="info-card absolute  w-250 h-150 bg-black border rounded-2xl shadow-2xl flex items-center"
-
-        >
-          <span
-            className="text-center text-8xl text-green-500"
-            style={{
-              textShadow: `
-                0 0 50px #00ff00,
-                0 0 5px #00ff00,
-                0 0 5px #00ff00,
-                0 0 50px #00ff00
-              `
-            }}
+        return (
+          <div
+            key={card.title}
+            className={`info-card absolute w-250 h-120 
+              bg-gray-950 
+              ${style.border}
+              rounded-2xl 
+              ${style.shadow} 
+              ${style.hover}
+              transition-shadow duration-500 
+              flex items-center`}
           >
-            I Love to Build Animated Apps
-          </span>
-        </div>
-      ))}
+            <div className="flex w-full h-full justify-between items-center p-10">
+              
+              {/* TITLE */}
+              <div className="flex items-center justify-center w-full h-full">
+                <h1
+                  className={`
+                    text-7xl font-semibold
+                    text-transparent bg-clip-text
+                    bg-linear-to-r ${style.text}
+                    tracking-widest leading-none
+                    -translate-y-2
+                  `}
+                >
+                  {card.title}
+                </h1>
+              </div>
 
+              {/* ICON */}
+              <div className="w-1/5 flex items-center justify-center">
+                <img
+                  src={card.icon}
+                  className={`w-50 h-50 opacity-80 ${style.icon}`}
+                  alt={`${card.title} Icon`}
+                />
+              </div>
+
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
-
 }
 
 export default AboutCards;

@@ -1,9 +1,101 @@
 ---
-import AboutCards from "../components/react/AboutCards"
+import AboutCards from "../components/react/AboutCards.tsx";
+
+const intro = {
+  title: "Some Intro",
+  text: `I enjoy building clean, interactive, and visually engaging experiences. 
+My focus is on combining performance with design, creating applications 
+that feel both intuitive and responsive.`,
+};
+
+const whatIDo = [
+  "Frontend development with modern frameworks",
+  "Interactive UI & animation systems",
+  "Performance-focused design",
+];
+
+const techStack = ["React", "TypeScript", "Tailwind", "Node.js", "GSAP"];
+
+const stats = [
+  { value: "10+", label: "Projects", color: "text-cyan-400" },
+  { value: "2+", label: "Years Learning", color: "text-blue-400" },
+  { value: "∞", label: "Ideas", color: "text-purple-400" },
+];
+
+const socials = [
+  { label: "GitHub", url: "" },
+  { label: "LinkedIn", url: "" },
+  { label: "Email", url: "" },
+];
 ---
 
-<div class="flex h-dvh items-center justify-center">
-  <!-- <AboutCards client:only="react" /> -->
-  <div class="p-20 border h-fit rounded-4xl">ABOUT ME SECTION (WIP)</div> 
-  
+<div class="relative flex flex-col h-screen items-center text-white px-10 py-20 overflow-hidden">
+
+  <!-- TITLE -->
+  <h2 class="text-7xl font-semibold tracking-tight mb-16">About Me</h2>
+
+  <!-- MAIN CONTENT -->
+  <div class="flex w-full h-full justify-evenly items-center gap-20">
+
+    <!-- LEFT SIDE -->
+    <div class="flex flex-col w-1/4 gap-10">
+
+      <!-- INTRO -->
+      <div class="flex flex-col gap-4">
+        <h3 class="text-5xl font-medium text-white/90">{intro.title}</h3>
+        <p class="text-white/60 leading-relaxed text-2xl">{intro.text}</p>
+      </div>
+
+      <!-- WHAT I DO -->
+      <div class="flex flex-col gap-3">
+        <h4 class="text-3xl text-white/80">What I Do</h4>
+        <ul class="text-white/60 space-y-2 text-2xl">
+          {whatIDo.map((item) => (
+            <li>• {item}</li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- TECH STACK -->
+      <div class="flex flex-col gap-3">
+        <h4 class="text-3xl text-white/80">Tech Stack</h4>
+        <div class="flex flex-wrap gap-3">
+          {techStack.map((tech) => (
+            <span class="px-5 py-2 rounded-lg bg-mauve-800 border border-white/20 text-xl text-white/70">
+              {tech}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="flex gap-8 mt-2">
+        {stats.map((stat) => (
+          <div>
+            <div class={`${stat.color} text-3xl font-semibold`}>{stat.value}</div>
+            <div class="text-white/50 text-xl">{stat.label}</div>
+          </div>
+        ))}
+      </div>
+
+      <!-- SOCIALS -->
+      <div class="flex gap-4 mt-4">
+        {socials.map((social) => (
+          <button class="px-5 py-2 rounded-lg bg-gray-900 border border-cyan-400/30 hover:border-cyan-400 transition duration-300 ease-in-out text-xl">
+            {social.label}
+          </button>
+        ))}
+      </div>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="flex relative w-2/4">
+      <div class="absolute inset-0 bg-[radial-gradient(circle,rgba(0,255,255,0.1),transparent_70%)] blur-2xl" />
+      <div class="relative">
+        <AboutCards client:only="react" />
+      </div>
+    </div>
+
+  </div>
 </div>

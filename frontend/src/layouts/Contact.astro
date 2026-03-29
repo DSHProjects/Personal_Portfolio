@@ -1,6 +1,133 @@
 ---
-import ContactContent from "../components/react/ContactContent"
+import ContactBackground from "../components/react/ContactBackground.tsx";
+
+type InputType = "text" | "email" | "password" | "tel";
+
+const contactInfo = [
+  { label: "Email", value: "someEmail@domain.com" },
+  { label: "Phone", value: "111-222-3333" },
+];
+
+const formFields: {
+  type: InputType;
+  placeholder: string;
+  full?: boolean;
+}[] = [
+  {
+    type: "text",
+    placeholder: "First Name",
+  },
+  {
+    type: "text",
+    placeholder: "Last Name",
+  },
+  {
+    type: "email",
+    placeholder: "Email",
+    full: true,
+  },
+];
+
+const messageField = {
+  placeholder: "Message",
+  class: "focus:border-pink-400 focus:ring-pink-400/40",
+};
+
+const title = "Contact Me";
 ---
-<div class="flex h-dvh">
-  <ContactContent client:only="react" />
+
+<div class="relative flex h-dvh w-full overflow-hidden">
+
+  <!-- BACKGROUND -->
+  <div class="absolute inset-0 -z-10">
+    <ContactBackground client:only="react" />
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(0,255,255,0.12),transparent_65%)]" />
+  </div>
+
+  <!-- CONTENT -->
+  <div class="relative flex flex-col items-center justify-center w-full text-white px-6">
+
+    <!-- TITLE -->
+    <h1 class="text-6xl md:text-7xl font-semibold tracking-tight mb-14">
+      <span class="bg-linear-to-r from-cyan-300 to-blue-500 bg-clip-text text-transparent">
+        {title}
+      </span>
+    </h1>
+
+    <!-- MAIN CARD -->
+    <div class="flex gap-10 p-10 rounded-3xl 
+      bg-black/60 backdrop-blur-xl 
+      border border-white/10 
+      shadow-[0_0_60px_rgba(0,255,255,0.08)]
+      hover:shadow-[0_0_100px_rgba(0,255,255,0.18)]
+      transition-all duration-500">
+
+      <!-- FORM -->
+      <form class="flex flex-col">
+
+        <!-- NAME ROW -->
+        <div class="flex gap-4 mb-6">
+          {formFields.slice(0, 2).map((field) => (
+            <input
+              type={field.type}
+              placeholder={field.placeholder}
+              class={`flex-1 px-4 py-3 rounded-xl 
+              bg-white/5 border border-white/10 
+              focus:outline-none focus:border-blue-400 focus:ring-blue-400/40 transition`}
+            />
+          ))}
+        </div>
+
+        <!-- OTHER FIELDS -->
+        {formFields.slice(2).map((field) => (
+          <input
+            type={field.type}
+            placeholder={field.placeholder}
+            class={`w-full px-4 py-3 rounded-xl mb-6
+            bg-white/5 border border-white/10 
+            focus:outline-none focus:border-purple-400 focus:ring-purple-400/40 transition`}
+          />
+        ))}
+
+        <!-- MESSAGE -->
+        <textarea
+          placeholder={messageField.placeholder}
+          rows={5}
+          class={`w-full px-4 py-3 rounded-xl mb-8 resize-none
+          bg-white/5 border border-white/10 
+          focus:outline-none focus:border-cyan-400 focus:ring-cyan-400/40 transition`}
+        />
+
+        <!-- BUTTON -->
+        <button class="w-full py-3 rounded-xl font-medium text-lg
+          bg-linear-to-r from-cyan-400 to-blue-600
+          hover:opacity-90 transition
+          shadow-[0_0_25px_rgba(0,255,255,0.35)]">
+          Send Message
+        </button>
+      </form>
+
+      <!-- CONTACT INFO -->
+      <div class="flex flex-col justify-center gap-6 min-w-55">
+        {contactInfo.map((item) => (
+          <div class="p-5 rounded-2xl
+            bg-black/40 backdrop-blur-md
+            border border-white/10
+            shadow-[0_0_25px_rgba(0,255,255,0.08)]
+            hover:shadow-[0_0_40px_rgba(0,255,255,0.18)]
+            transition">
+
+            <h2 class="text-sm tracking-wide text-cyan-400 mb-1">
+              {item.label.toUpperCase()}
+            </h2>
+
+            <p class="text-white/80 text-lg">
+              {item.value}
+            </p>
+          </div>
+        ))}
+      </div>
+
+    </div>
+  </div>
 </div>

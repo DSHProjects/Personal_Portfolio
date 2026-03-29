@@ -1,5 +1,3 @@
-// src/components/react/TechLogos.tsx
-import React from "react";
 import ReactLogo from "../../assets/icons/reactjs-icon.svg";
 import JavaLogo from "../../assets/icons/java-icon.svg";
 import PythonLogo from "../../assets/icons/python-icon.svg";
