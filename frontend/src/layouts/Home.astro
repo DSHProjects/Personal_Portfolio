@@ -1,6 +1,9 @@
 ---
 import HomeIntro from "../components/react/HomeIntro"
 import EffectWIP from "../components/react/HomeBackgroundEffect"
+import { getHomeSection } from "../data/homeSection"
+
+const data = await getHomeSection();
 ---
 
 <script>
@@ -42,9 +45,9 @@ import EffectWIP from "../components/react/HomeBackgroundEffect"
 
   <!-- BLOBS -->
   <div class="absolute inset-0 -z-20">
-    <div class="blob absolute top-[-200px] left-[-150px] w-[500px] h-[500px] bg-purple-600 opacity-50 blur-[200px] rounded-full mix-blend-screen"></div>
-    <div class="blob absolute bottom-[-150px] right-[-100px] w-[600px] h-[600px] bg-cyan-500 opacity-50 blur-[160px] rounded-full mix-blend-screen"></div>
-    <div class="blob absolute top-[30%] left-[40%] w-[500px] h-[500px] bg-pink-500 opacity-40 blur-[160px] rounded-full mix-blend-screen"></div>
+    <div class="blob absolute -top-50 -left-37.5 w-125 h-125 bg-purple-600 opacity-50 blur-[200px] rounded-full mix-blend-screen"></div>
+    <div class="blob absolute -bottom-37.5 -right-25 w-150 h-150 bg-cyan-500 opacity-50 blur-[160px] rounded-full mix-blend-screen"></div>
+    <div class="blob absolute top-[30%] left-[40%] w-125 h-125 bg-pink-500 opacity-40 blur-[160px] rounded-full mix-blend-screen"></div>
   </div>
 
   <!-- EFFECT LAYER -->
@@ -54,7 +57,7 @@ import EffectWIP from "../components/react/HomeBackgroundEffect"
 
   <!-- MAIN CONTENT -->
   <div class="flex items-center justify-center min-h-screen relative z-10">
-    <HomeIntro client:only="react" />
+    <HomeIntro content={data} client:only="react" />
   </div>
 
 </div>

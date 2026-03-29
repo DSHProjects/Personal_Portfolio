@@ -7,19 +7,7 @@ import TechLogos from "./TechLogos";
 
 gsap.registerPlugin(useGSAP);
 
-// ----------------------------
-// CMS-ready content object
-// ----------------------------
-const content = {
-  greeting: ["Hello,", "I'm", "David", "Huerta"],
-  subtitle: "This is my Computer science Portfolio here is where you'll see my journey and growth through the computer science world (Filler Text).",
-  buttons: [
-    { text: "View Projects", fromColor: "red", toColor: "purple", link: "/projects" },
-    { text: "Contact Me", fromColor: "cyan", toColor: "purple", link: "/contact" },
-  ]
-};
-
-function HomeIntro() {
+function HomeIntro({ content }: any) {
   const root = useRef<HTMLDivElement | null>(null);
 
   /**
@@ -78,14 +66,14 @@ function HomeIntro() {
       {/* Greeting */}
       <div className="flex flex-col items-center w-full">
         <h1 className="text-7xl font-bold tracking-wider overflow-hidden">
-          {content.greeting.map((word, i) => (
+          {content.greeting.split(" ").map((word: String, i: number) => (
             <span key={i} className="inline-block pr-5">{word}</span>
           ))}
         </h1>
 
         {/* Subtitle */}
         <h2 className="text-center text-2xl w-1/2 pt-10 flex flex-wrap justify-center gap-2">
-          {content.subtitle.split(" ").map((word, i) => (
+          {content.subtitle.split(" ").map((word: any, i: number) => (
             <span key={i} className="inline-block overflow-hidden">
               <span className="inline-block">{word}</span>
             </span>
@@ -95,13 +83,13 @@ function HomeIntro() {
 
       {/* Buttons */}
       <div className="flex gap-10 justify-center">
-        {content.buttons.map((btn, i) => (
+        {content.buttons.map((btn: any, i: number) => (
           <div key={i} className="overflow-hidden">
             <div className="btn-anim inline-block">
               <GradientButton
                 text={btn.text}
-                fromColor={btn.fromColor}
-                toColor={btn.toColor}
+                fromColor="white"
+                toColor="purple"
                 link={btn.link}
               />
             </div>
@@ -111,7 +99,7 @@ function HomeIntro() {
 
       {/* Tech Logos */}
       <div className="tech-stack flex gap-4 justify-center pt-5">
-        <TechLogos />
+        <TechLogos logos={content.techLogos} />
       </div>
     </div>
   );
