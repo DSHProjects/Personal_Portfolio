@@ -1,5 +1,4 @@
 import { defineType, defineField } from "sanity";
-import { techLogo } from "./logos";
 
 export const projectSection = defineType({
   name: "projectSection",
@@ -71,3 +70,99 @@ export const homeSection = defineType({
     }),
   ],
 });
+
+export const aboutSection = defineType({
+  name: "aboutSection",
+  title: "About Section",
+  type: "document",
+  fields: [
+    defineField({
+      name: "header",
+      title: "Section Title",
+      type: "string",
+      validation: (Rule) => Rule.required(),
+    }),
+
+    defineField({
+      name: "intro",
+      title: "Intro",
+      type: "object",
+      fields: [
+        defineField({
+          name: "title",
+          title: "Title",
+          type: "string",
+        }),
+        defineField({
+          name: "text",
+          title: "Text",
+          type: "text",
+          rows: 4,
+        }),
+      ],
+    }),
+
+    defineField({
+      name: "whatIDo",
+      title: "What I Do",
+      type: "array",
+      of: [{ type: "string" }],
+    }),
+
+    defineField({
+      name: "techStack",
+      title: "Tech Stack",
+      type: "array",
+      of: [{ type: "string" }],
+    }),
+
+    defineField({
+      name: "stats",
+      title: "Stats",
+      type: "array",
+      of: [
+        {
+          type: "object",
+          name: "statItem",
+          fields: [
+            defineField({
+              name: "value",
+              title: "Value",
+              type: "string",
+            }),
+            defineField({
+              name: "label",
+              title: "Label",
+              type: "string",
+            }),
+          ],
+        },
+      ],
+    }),
+
+    defineField({
+      name: "socials",
+      title: "Social Links",
+      type: "array",
+      of: [
+        {
+          type: "object",
+          name: "socialItem",
+          fields: [
+            defineField({
+              name: "label",
+              title: "Label",
+              type: "string",
+            }),
+            defineField({
+              name: "url",
+              title: "URL",
+              type: "url",
+            }),
+          ],
+        },
+      ],
+    }),
+  ],
+});
+

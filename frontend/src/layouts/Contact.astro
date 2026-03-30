@@ -1,12 +1,12 @@
 ---
 import ContactBackground from "../components/react/ContactBackground.tsx";
+import { getContactInfo } from "../data/contact";
 
 type InputType = "text" | "email" | "password" | "tel";
 
-const contactInfo = [
-  { label: "Email", value: "someEmail@domain.com" },
-  { label: "Phone", value: "111-222-3333" },
-];
+const contactInfo = await getContactInfo();
+
+const { title, contacts } = contactInfo;
 
 const formFields: {
   type: InputType;
@@ -33,7 +33,6 @@ const messageField = {
   class: "focus:border-pink-400 focus:ring-pink-400/40",
 };
 
-const title = "Contact Me";
 ---
 
 <div class="relative flex h-dvh w-full overflow-hidden">
@@ -109,7 +108,7 @@ const title = "Contact Me";
 
       <!-- CONTACT INFO -->
       <div class="flex flex-col justify-center gap-6 min-w-55">
-        {contactInfo.map((item) => (
+        {contacts.map((item) => (
           <div class="p-5 rounded-2xl
             bg-black/40 backdrop-blur-md
             border border-white/10

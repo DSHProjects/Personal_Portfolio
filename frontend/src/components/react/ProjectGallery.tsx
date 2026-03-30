@@ -187,7 +187,7 @@ function Gallery({ cards }: any) {
 
                 <figure className={cardStyles.imageWrapper}>
                   <img
-                    src="/test.jpg"
+                    src={item.imageUrl}
                     alt="Screenshot"
                     className={cardStyles.image}
                   />

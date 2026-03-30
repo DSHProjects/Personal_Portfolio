@@ -1,38 +1,15 @@
 ---
 import AboutCards from "../components/react/AboutCards.tsx";
+import { getAboutSection } from "../data/aboutSection";
 
-const intro = {
-  title: "Some Intro",
-  text: `I enjoy building clean, interactive, and visually engaging experiences. 
-My focus is on combining performance with design, creating applications 
-that feel both intuitive and responsive.`,
-};
-
-const whatIDo = [
-  "Frontend development with modern frameworks",
-  "Interactive UI & animation systems",
-  "Performance-focused design",
-];
-
-const techStack = ["React", "TypeScript", "Tailwind", "Node.js", "GSAP"];
-
-const stats = [
-  { value: "10+", label: "Projects", color: "text-cyan-400" },
-  { value: "2+", label: "Years Learning", color: "text-blue-400" },
-  { value: "∞", label: "Ideas", color: "text-purple-400" },
-];
-
-const socials = [
-  { label: "GitHub", url: "" },
-  { label: "LinkedIn", url: "" },
-  { label: "Email", url: "" },
-];
+const data = await getAboutSection();
+const { header, intro, whatIDo, techStack, stats, socials } = data;
 ---
 
 <div class="relative flex flex-col h-screen items-center text-white px-10 py-20 overflow-hidden">
 
   <!-- TITLE -->
-  <h2 class="text-7xl font-semibold tracking-tight mb-16">About Me</h2>
+  <h2 class="text-7xl font-semibold tracking-tight mb-16">{header}</h2>
 
   <!-- MAIN CONTENT -->
   <div class="flex w-full h-full justify-evenly items-center gap-20">
@@ -72,7 +49,7 @@ const socials = [
       <div class="flex gap-8 mt-2">
         {stats.map((stat) => (
           <div>
-            <div class={`${stat.color} text-3xl font-semibold`}>{stat.value}</div>
+            <div class="text-purple-700 text-3xl font-semibold">{stat.value}</div>
             <div class="text-white/50 text-xl">{stat.label}</div>
           </div>
         ))}
