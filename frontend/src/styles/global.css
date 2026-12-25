@@ -2,4 +2,6 @@
 
 html {
   font-size: clamp(12px, 0.8vw, 16px);
+  scroll-behavior: smooth;
+  scroll-margin-top: 100px;
 }

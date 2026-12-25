@@ -3,7 +3,7 @@
 import { getProjectCards } from '../data/projectCards';
 import { getProjectSection } from '../data/projectSection';
 
-import Gallery from '../components/react/ProjectGallery.jsx';
+import ProjectGallery  from '../components/react/project_gallery/ProjectGallery.tsx';
 
 const data = await getProjectSection();
 const cards = await getProjectCards();
@@ -11,7 +11,7 @@ const cards = await getProjectCards();
 // console.log(cards.imageUrl);
 ---
 
-<div class="project-section box-content relative flex flex-col p-20 items-center h-300">
+<div id="projects" class="project-section box-content relative flex flex-col p-20 items-center h-300">
   <div class="project-container relative w-full h-full rounded-4xl overflow-hidden bg-black">
 
     <!-- Glow blobs -->
@@ -27,7 +27,7 @@ const cards = await getProjectCards();
 
     <!-- React gallery -->
     <div class="relative w-full">
-      <Gallery cards={cards} client:only="react" />
+      <ProjectGallery cards={cards} client:only="react" />
     </div>
   </div>
 </div>

@@ -5,7 +5,6 @@ import { getContactInfo } from "../data/contact";
 type InputType = "text" | "email" | "password" | "tel";
 
 const contactInfo = await getContactInfo();
-
 const { title, contacts } = contactInfo;
 
 const formFields: {
@@ -13,120 +12,197 @@ const formFields: {
   placeholder: string;
   full?: boolean;
 }[] = [
-  {
-    type: "text",
-    placeholder: "First Name",
-  },
-  {
-    type: "text",
-    placeholder: "Last Name",
-  },
-  {
-    type: "email",
-    placeholder: "Email",
-    full: true,
-  },
+  { type: "text", placeholder: "First Name" },
+  { type: "text", placeholder: "Last Name" },
+  { type: "email", placeholder: "Email", full: true },
 ];
 
 const messageField = {
-  placeholder: "Message",
-  class: "focus:border-pink-400 focus:ring-pink-400/40",
+  placeholder: "Tell me about your project...",
 };
-
 ---
 
-<div class="relative flex h-dvh w-full overflow-hidden">
-
+<div
+  id="contact"
+  class="relative isolate min-h-dvh w-full overflow-hidden bg-[#05070c] text-white"
+>
   <!-- BACKGROUND -->
-  <div class="absolute inset-0 -z-10">
+  <div class="pointer-events-none absolute inset-0 -z-20">
     <ContactBackground client:only="react" />
-    <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(0,255,255,0.12),transparent_65%)]" />
   </div>
 
-  <!-- CONTENT -->
-  <div class="relative flex flex-col items-center justify-center w-full text-white px-6">
+  <!-- AMBIENT GLOW -->
+  <div class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_40%,rgba(0,255,255,0.09),transparent_65%)]"></div>
 
-    <!-- TITLE -->
-    <h1 class="text-6xl md:text-7xl font-semibold tracking-tight mb-14">
-      <span class="bg-linear-to-r from-cyan-300 to-blue-500 bg-clip-text text-transparent">
-        {title}
-      </span>
-    </h1>
+  <div class="pointer-events-none absolute -left-40 top-20 -z-10 h-[500px] w-[500px] rounded-full bg-blue-600/15 blur-[180px]"></div>
 
-    <!-- MAIN CARD -->
-    <div class="flex gap-10 p-10 rounded-3xl 
-      bg-black/60 backdrop-blur-xl 
-      border border-white/10 
-      shadow-[0_0_60px_rgba(0,255,255,0.08)]
-      hover:shadow-[0_0_100px_rgba(0,255,255,0.18)]
-      transition-all duration-500">
+  <div class="pointer-events-none absolute -bottom-40 -right-20 -z-10 h-[550px] w-[550px] rounded-full bg-purple-600/15 blur-[180px]"></div>
 
-      <!-- FORM -->
-      <form class="flex flex-col">
+  <!-- GRID OVERLAY -->
+  <div
+    class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(rgba(148,163,184,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.035)_1px,transparent_1px)] bg-size-[65px_65px] [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)]"
+  ></div>
 
-        <!-- NAME ROW -->
-        <div class="flex gap-4 mb-6">
-          {formFields.slice(0, 2).map((field) => (
-            <input
-              type={field.type}
-              placeholder={field.placeholder}
-              class={`flex-1 px-4 py-3 rounded-xl 
-              bg-white/5 border border-white/10 
-              focus:outline-none focus:border-blue-400 focus:ring-blue-400/40 transition`}
-            />
-          ))}
+  <!-- MAIN CONTENT -->
+  <main class="relative flex min-h-dvh w-full flex-col justify-center px-6 py-28 sm:px-10 lg:px-16 xl:px-24">
+
+    <div class="mx-auto w-full max-w-[1600px]">
+
+      <!-- HEADER -->
+      <div class="mb-12 lg:mb-16">
+        <div class="mb-6 flex items-center gap-3">
+          <div class="h-px w-10 bg-cyan-400"></div>
+          <span class="text-xs tracking-[0.35em] text-cyan-300/70">
+            LET'S CONNECT
+          </span>
         </div>
 
-        <!-- OTHER FIELDS -->
-        {formFields.slice(2).map((field) => (
-          <input
-            type={field.type}
-            placeholder={field.placeholder}
-            class={`w-full px-4 py-3 rounded-xl mb-6
-            bg-white/5 border border-white/10 
-            focus:outline-none focus:border-purple-400 focus:ring-purple-400/40 transition`}
-          />
-        ))}
+        <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <h1 class="max-w-4xl text-5xl font-semibold tracking-tight sm:text-6xl lg:text-8xl">
+            {title}
+            <span class="text-cyan-400">.</span>
+          </h1>
 
-        <!-- MESSAGE -->
-        <textarea
-          placeholder={messageField.placeholder}
-          rows={5}
-          class={`w-full px-4 py-3 rounded-xl mb-8 resize-none
-          bg-white/5 border border-white/10 
-          focus:outline-none focus:border-cyan-400 focus:ring-cyan-400/40 transition`}
-        />
+          <p class="max-w-sm text-base leading-relaxed text-white/80 lg:pb-3">
+            Have an idea, a project, or just want to connect?
+            I'd love to hear from you.
+          </p>
+        </div>
 
-        <!-- BUTTON -->
-        <button class="w-full py-3 rounded-xl font-medium text-lg
-          bg-linear-to-r from-cyan-400 to-blue-600
-          hover:opacity-90 transition
-          shadow-[0_0_25px_rgba(0,255,255,0.35)]">
-          Send Message
-        </button>
-      </form>
-
-      <!-- CONTACT INFO -->
-      <div class="flex flex-col justify-center gap-6 min-w-55">
-        {contacts.map((item) => (
-          <div class="p-5 rounded-2xl
-            bg-black/40 backdrop-blur-md
-            border border-white/10
-            shadow-[0_0_25px_rgba(0,255,255,0.08)]
-            hover:shadow-[0_0_40px_rgba(0,255,255,0.18)]
-            transition">
-
-            <h2 class="text-sm tracking-wide text-cyan-400 mb-1">
-              {item.label.toUpperCase()}
-            </h2>
-
-            <p class="text-white/80 text-lg">
-              {item.value}
-            </p>
-          </div>
-        ))}
+        <div class="mt-10 h-px w-full bg-gradient-to-r from-cyan-400/50 via-white/10 to-transparent"></div>
       </div>
 
+      <!-- CONTACT LAYOUT -->
+      <div class="grid gap-10 lg:grid-cols-[1.5fr_0.7fr] xl:gap-20">
+
+        <!-- FORM SIDE -->
+        <div class="relative">
+          <div class="mb-8">
+            <span class="text-xs tracking-[0.3em] text-cyan-300/60">
+              SEND A MESSAGE
+            </span>
+
+            <h2 class="mt-3 text-2xl font-medium text-white/90 sm:text-3xl">
+              Let's build something together.
+            </h2>
+          </div>
+
+          <form class="flex flex-col gap-6">
+
+            <!-- NAME -->
+            <div class="grid gap-6 sm:grid-cols-2">
+              {formFields.slice(0, 2).map((field) => (
+                <div class="flex flex-col gap-2">
+                  <label class="text-xs tracking-wider text-white/90">
+                    {field.placeholder.toUpperCase()}
+                  </label>
+
+                  <input
+                    type={field.type}
+                    placeholder={`Enter your ${field.placeholder.toLowerCase()}`}
+                    class="w-full rounded-lg border border-white/30 bg-white/[0.035] px-5 py-4 text-sm text-white placeholder:text-white/50 outline-none backdrop-blur-md transition-all duration-300 hover:border-white/20 focus:border-cyan-400/60 focus:bg-cyan-400/[0.035] focus:ring-1 focus:ring-cyan-400/30"
+                  />
+                </div>
+              ))}
+            </div>
+
+            <!-- EMAIL -->
+            <div class="flex flex-col gap-2">
+              <label class="text-xs tracking-wider text-white/90">
+                EMAIL ADDRESS
+              </label>
+
+              <input
+                type="email"
+                placeholder="Enter your email address"
+                class="w-full rounded-lg border border-white/30 bg-white/[0.035] px-5 py-4 text-sm text-white placeholder:text-white/50 outline-none backdrop-blur-md transition-all duration-300 hover:border-white/20 focus:border-cyan-400/60 focus:bg-cyan-400/[0.035] focus:ring-1 focus:ring-cyan-400/30"
+              />
+            </div>
+
+            <!-- MESSAGE -->
+            <div class="flex flex-col gap-2">
+              <label class="text-xs tracking-wider text-white/90">
+                MESSAGE
+              </label>
+
+              <textarea
+                placeholder={messageField.placeholder}
+                rows={7}
+                class="w-full resize-y rounded-lg border border-white/30 bg-white/[0.035] px-5 py-4 text-sm text-white placeholder:text-white/50 outline-none backdrop-blur-md transition-all duration-300 hover:border-white/20 focus:border-cyan-400/60 focus:bg-cyan-400/[0.035] focus:ring-1 focus:ring-cyan-400/30"
+              ></textarea>
+            </div>
+
+            <!-- SUBMIT -->
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <p class="text-xs text-white/90">
+                I'll get back to you immediately.
+              </p>
+
+              <button
+                type="submit"
+                class="group flex items-center justify-center gap-5 rounded-lg bg-gradient-to-r from-cyan-400 to-blue-600 px-8 py-4 text-sm font-semibold text-[#05070c] shadow-[0_0_30px_rgba(34,211,238,0.15)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_0_40px_rgba(34,211,238,0.35)]"
+              >
+                Send Message
+                <span class="transition-transform duration-300 group-hover:translate-x-1">↗</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- CONTACT INFO SIDE -->
+        <aside class="relative flex flex-col justify-between border-t border-white/10 pt-10 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+
+          <div>
+            <span class="text-xs tracking-[0.3em] text-cyan-300/60">
+              CONTACT DETAILS
+            </span>
+
+            <h2 class="mb-8 mt-3 text-2xl font-medium text-white/90">
+              Other ways to reach me.
+            </h2>
+
+            <div class="flex flex-col gap-4">
+              {contacts.map((item, i) => (
+                <div class="group relative overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.025] p-6 backdrop-blur-md transition-all duration-300 hover:border-cyan-400/30 hover:bg-cyan-400/[0.035]">
+                  <div class="absolute left-0 top-0 h-full w-[2px] origin-bottom scale-y-0 bg-cyan-400 transition-transform duration-300 group-hover:scale-y-100"></div>
+
+                  <div class="mb-3 flex items-center gap-3">
+                    <span class="text-[10px] text-cyan-400/50">
+                      0{i + 1}
+                    </span>
+
+                    <h3 class="text-xs tracking-[0.2em] text-white/45">
+                      {item.label.toUpperCase()}
+                    </h3>
+                  </div>
+
+                  <p class="break-words text-base text-white/85 transition-colors duration-300 group-hover:text-cyan-200 sm:text-lg">
+                    {item.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- AVAILABILITY -->
+          <div class="mt-12 border-t border-white/10 pt-8">
+            <div class="flex items-center gap-3">
+              <span class="relative flex h-2.5 w-2.5">
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-40"></span>
+                <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-cyan-400"></span>
+              </span>
+
+              <span class="text-xs tracking-wider text-white/50">
+                OPEN TO NEW OPPORTUNITIES
+              </span>
+            </div>
+          </div>
+
+        </aside>
+      </div>
     </div>
-  </div>
+  </main>
+
+  <!-- BOTTOM ACCENT -->
+  <div class="pointer-events-none absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent"></div>
 </div>
