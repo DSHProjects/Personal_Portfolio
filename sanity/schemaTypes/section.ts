@@ -157,7 +157,7 @@ export const aboutSection = defineType({
             defineField({
               name: "url",
               title: "URL",
-              type: "url",
+              type: "string",
             }),
           ],
         },

@@ -35,6 +35,15 @@ export const projectCardSchema = defineType({
       description: "Text for the card button, e.g., 'View More'",
     },
     {
+      name: "href",
+      title: "Button Link",
+      type: "url",
+      description: "URL the project card button should open",
+      validation: (Rule) => Rule.uri({
+        scheme: ["http", "https"],
+      }),
+    },
+    {
       name: "image",
       title: "Image",
       type: "image",

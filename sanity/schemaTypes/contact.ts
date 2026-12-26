@@ -25,13 +25,6 @@ export const contactInfo = defineType({
               name: "label",
               title: "Label",
               type: "string",
-              options: {
-                list: [
-                  { title: "Email", value: "Email" },
-                  { title: "Phone", value: "Phone" },
-                  { title: "Other", value: "Other" },
-                ],
-              },
             }),
             defineField({
               name: "value",
