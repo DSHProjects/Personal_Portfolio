@@ -1,5 +1,4 @@
 ---
-// import NavCustom from "../components/react/NavCustom.tsx";
 import NavCustom_01 from "../components/react/NavCustom_01.tsx";
 
 import Home from "./Home.astro";
@@ -8,27 +7,46 @@ import About from "./About.astro";
 import Contact from "./Contact.astro";
 
 const { title } = Astro.props;
+
+/* Background Grid Settings */
+const gridSize = 40;
+const gridColor = "rgba(255, 255, 255, 0.22)";
+const gridOpacity = 0.55;
+const gridThickness = 1;
 ---
 
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
   </head>
 
-  <body class="bg-black text-amber-50 overflow-x-hidden">
-    
+  <body class="overflow-x-hidden bg-black text-amber-50">
 
-    <header class="fixed flex flex-row-reverse w-full tracking-wider z-20">
-      <NavCustom_01 client:only="react"/>
+    {/* Navigation */}
+    <header class="fixed z-20 flex w-full flex-row-reverse tracking-wider">
+      <NavCustom_01 client:only="react" />
     </header>
 
+    {/* Main Content */}
     <main class="relative flex flex-col">
 
-      <div class="absolute inset-0 -z-10 opacity-70 bg-[linear-gradient(to_right,#ffffff22_1px,transparent_1px),linear-gradient(to_bottom,#ffffff22_1px,transparent_1px)] bg-[size:40px_40px]"></div>
+      {/* Background Grid */}
+      <div
+        class="pointer-events-none absolute inset-0 z-0"
+        style={{
+          opacity: gridOpacity,
+          backgroundImage: `
+            linear-gradient(to right, ${gridColor} ${gridThickness}px, transparent ${gridThickness}px),
+            linear-gradient(to bottom, ${gridColor} ${gridThickness}px, transparent ${gridThickness}px)
+          `,
+          backgroundSize: `${gridSize}px ${gridSize}px`
+        }}
+      ></div>
 
-
+      {/* Page Sections */}
       <Home />
       <Project />
       <About />

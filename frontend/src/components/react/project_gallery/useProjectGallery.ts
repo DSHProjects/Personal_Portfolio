@@ -605,6 +605,17 @@ export function useProjectGallery(cards: ProjectCardData[]) {
       // --------------------------------------------
 
       function handleWheel(event: WheelEvent): void {
+        // Let scrollable elements inside the gallery handle their own scrolling.
+        const target = event.target;
+
+        if (
+          target instanceof Element &&
+          target.closest(".project-description")
+        ) {
+          return;
+        }
+
+        // Use the wheel to move the gallery otherwise.
         event.preventDefault();
 
         scheduleAutoScroll();

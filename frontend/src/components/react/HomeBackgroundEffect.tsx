@@ -1,4 +1,6 @@
+
 import { useRef, useEffect } from "react";
+
 import { Camera } from "../../engine/Camera.ts";
 import { TriangleField } from "../../engine/TriangleField.ts";
 import { createTriangleFields } from "../../scenes/createTriangleFields.ts";
@@ -6,14 +8,12 @@ import { createTriangleFields } from "../../scenes/createTriangleFields.ts";
 const CAMERA = new Camera(150, 300);
 
 function EffectWIP() {
-
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const mouseRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
-
     const canvas = canvasRef.current;
     const container = containerRef.current;
 
@@ -22,67 +22,96 @@ function EffectWIP() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const resizeObserver = new ResizeObserver(entries => {
+    let fields: TriangleField[] = [];
+    let animationId = 0;
 
-      const rect = entries[0].contentRect;
+    /* -------------------------------- */
+    /* Canvas Setup                     */
+    /* -------------------------------- */
 
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+    function resizeCanvas() {
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
 
-      fields = createTriangleFields(canvas, CAMERA);
+      canvas!.width = rect.width * dpr;
+      canvas!.height = rect.height * dpr;
 
-    });
+      canvas!.style.width = `${rect.width}px`;
+      canvas!.style.height = `${rect.height}px`;
+
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      fields = createTriangleFields(canvas!, CAMERA);
+    }
+
+    /* -------------------------------- */
+    /* Mouse Tracking                   */
+    /* -------------------------------- */
+
+    function handleMouseMove(event: MouseEvent) {
+      const rect = canvas!.getBoundingClientRect();
+
+      mouseRef.current = {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top,
+      };
+    }
+
+    /* -------------------------------- */
+    /* Render Loop                      */
+    /* -------------------------------- */
+
+    function render() {
+      const rect = canvas!.getBoundingClientRect();
+
+      ctx!.clearRect(0, 0, rect.width, rect.height);
+
+      for (const field of fields) {
+        field.update(mouseRef.current);
+        field.draw(ctx!);
+      }
+
+      animationId = requestAnimationFrame(render);
+    }
+
+    /* -------------------------------- */
+    /* Initialization                   */
+    /* -------------------------------- */
+
+    const resizeObserver = new ResizeObserver(resizeCanvas);
 
     resizeObserver.observe(container);
 
-    /* ------------------------------------------------ */
-    /* Create Multiple Fields                           */
-    /* ------------------------------------------------ */
+    window.addEventListener("mousemove", handleMouseMove);
 
-    let fields: TriangleField[] = [];
-
-    /* ------------------------------------------------ */
-    /* Mouse Tracking                                   */
-    /* ------------------------------------------------ */
-
-    window.addEventListener("mousemove", e => {
-
-      const rect = canvas.getBoundingClientRect();
-
-      mouseRef.current = {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
-      };
-
-    });
-
-    /* ------------------------------------------------ */
-    /* Render Loop                                      */
-    /* ------------------------------------------------ */
-
-    function render() {
-      if (!ctx || !canvas) return;
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      for (const field of fields) {
-
-        field.update(mouseRef.current);
-        field.draw(ctx);
-
-      }
-
-      requestAnimationFrame(render);
-
-    }
-
+    resizeCanvas();
     render();
 
+    /* -------------------------------- */
+    /* Cleanup                          */
+    /* -------------------------------- */
+
+    return () => {
+      cancelAnimationFrame(animationId);
+
+      resizeObserver.disconnect();
+
+      window.removeEventListener("mousemove", handleMouseMove);
+
+      fields = [];
+    };
   }, []);
 
   return (
-    <div ref={containerRef} style={{ width: "100%", height: "100%" }}>
-      <canvas ref={canvasRef} className="w-full h-full"/>
+    <div
+      ref={containerRef}
+      className="h-full w-full"
+    >
+      <canvas
+        ref={canvasRef}
+        className="h-full w-full"
+      />
     </div>
   );
 }

@@ -7,7 +7,8 @@ export interface ProjectCardData {
   title: string;
   imageUrl: string;
   description?: string;
-  technologies?: string[];
+  tags?: string[];
+  buttonText?: string;
   href?: string;
 }
 

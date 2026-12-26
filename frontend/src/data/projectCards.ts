@@ -7,6 +7,7 @@ export async function getProjectCards() {
     description,
     tags,
     buttonText,
+    href,
     "imageUrl": image.asset->url
   }`;
 

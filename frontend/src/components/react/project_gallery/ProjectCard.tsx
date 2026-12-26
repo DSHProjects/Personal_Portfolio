@@ -22,12 +22,12 @@ const styles = {
   card: `
     project-card group relative isolate grid w-full min-w-0
     grid-cols-1 gap-7 overflow-hidden
-    rounded-[2rem] border border-white/60
+    rounded-[2rem] border-2 border-white/30
     bg-[#080D18] p-6
-    shadow-[0_30px_100px_rgba(0,0,0,0.45)]
+    shadow-[inset_0_0_0_3px_rgba(255,255,255,0.38),inset_0_0_45px_rgba(255,255,255,0.18),inset_0_2px_8px_rgba(255,255,255,0.3),0_30px_100px_rgba(0,0,0,0.45)]
     will-change-transform
-    md:min-h-150 md:grid-cols-[0.82fr_1.18fr]
-    md:gap-10 md:p-10
+    md:h-150 md:grid-cols-[0.82fr_1.18fr]
+    md:grid-rows-1 md:gap-10 md:p-10
   `,
 
   background: `
@@ -66,7 +66,7 @@ const styles = {
     inline-flex w-fit items-center gap-2
     rounded-full border border-cyan-300/20
     bg-cyan-300/[0.07] px-3 py-1.5
-    text-[10px] font-semibold uppercase
+    text-[0.6rem] font-semibold uppercase
     tracking-[0.2em] text-cyan-200
   `,
 
@@ -76,9 +76,9 @@ const styles = {
   `,
 
   title: `
-    mt-8 text-3xl font-semibold
+    mt-8 text-2xl font-semibold
     leading-[1.08] tracking-[-0.04em]
-    text-white md:text-5xl
+    text-white md:text-3xl
   `,
 
   divider: `
@@ -87,8 +87,14 @@ const styles = {
   `,
 
   description: `
-    mt-6 max-w-md text-sm leading-7
+    project-description
+    relative z-20
+    mt-6 h-32 max-h-32 max-w-md
+    overflow-y-auto overscroll-contain
+    pr-3
+    text-sm leading-7
     text-slate-400 md:text-base
+    custom-scrollbar
   `,
 
   tagList: `
@@ -96,9 +102,9 @@ const styles = {
   `,
 
   tag: `
-    rounded-lg border border-white/10
+    rounded-lg border border-white/70
     bg-white/[0.035] px-3 py-2
-    text-xs font-medium text-slate-300
+    text-sm font-medium text-slate-200
     transition-all duration-300
     hover:border-cyan-300/30
     hover:bg-cyan-300/[0.07]
@@ -106,10 +112,10 @@ const styles = {
   `,
 
   button: `
-    mt-9 inline-flex w-fit items-center gap-4
+    mt-9 inline-flex w-full items-center justify-center gap-4
     rounded-xl border border-cyan-300/20
     bg-cyan-300/[0.07] px-5 py-3.5
-    text-sm font-semibold text-cyan-100
+    text-lg font-semibold text-cyan-100
     transition-all duration-300
     hover:-translate-y-0.5
     hover:border-cyan-200/50
@@ -118,21 +124,23 @@ const styles = {
   `,
 
   imageWrapper: `
-    relative z-10 min-h-[260px] min-w-0
+    relative z-10 h-[260px] min-h-0 min-w-0
     overflow-hidden rounded-2xl
     border border-white/10
     bg-[#0B1423]
-    md:min-h-[400px]
+    md:h-full md:min-h-0
   `,
 
   image: `
-    absolute inset-0 h-full w-full
-    object-cover
+    absolute inset-0 block
+    h-full w-full max-h-full
+    object-cover object-center
     transition-transform duration-700 ease-out
     group-hover:scale-[1.035]
   `,
 
   imageOverlay: `
+    border-2 border-white/40
     pointer-events-none absolute inset-0
     bg-linear-to-t
     from-[#050914]/60
@@ -173,8 +181,8 @@ function ProjectCard({
   ).padStart(2, "0");
 
   const technologies =
-    card.technologies?.length
-      ? card.technologies
+    card.tags?.length
+      ? card.tags
       : DEFAULT_TECHNOLOGIES;
 
   return (
@@ -192,23 +200,8 @@ function ProjectCard({
       <div className={styles.content}>
         <header className={styles.header}>
           <h3 className={styles.badge}>
-            <span
-              className="
-                h-1.5 w-1.5 rounded-full
-                bg-cyan-300
-                shadow-[0_0_10px_rgba(103,232,249,0.8)]
-              "
-            />
             {card.badge}
           </h3>
-
-          <span className={styles.projectNumber}>
-            {projectNumber}
-            <span className="mx-1.5 text-slate-700">
-              /
-            </span>
-            {String(total).padStart(2, "0")}
-          </span>
         </header>
 
         <h2 className={styles.title}>
@@ -241,17 +234,8 @@ function ProjectCard({
           }
           draggable={false}
         >
-          <span>Explore project</span>
+          <span>{card.buttonText || "Explore project"}</span>
 
-          <span
-            className="
-              text-lg text-cyan-300
-              transition-transform duration-300
-              group-hover:translate-x-1
-            "
-          >
-            ↗
-          </span>
         </a>
       </div>
 
@@ -271,7 +255,6 @@ function ProjectCard({
 
         {/* Preview label */}
         <div className={styles.imageLabel}>
-          <span className="h-1.5 w-1.5 rounded-full bg-cyan-300" />
           Project preview
         </div>
 
