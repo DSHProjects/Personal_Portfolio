@@ -1,0 +1,70 @@
+# ==================================================
+# GITHUB PAGES DEPLOYMENT
+# ==================================================
+
+name: Deploy to GitHub Pages
+
+# ==================================================
+# WORKFLOW TRIGGERS
+# ==================================================
+
+on:
+  push:
+    branches: [main]
+
+  workflow_dispatch:
+
+  # Triggered when Sanity publishes content
+  repository_dispatch:
+    types: [sanity-update]
+
+# ==================================================
+# PERMISSIONS
+# ==================================================
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# ==================================================
+# BUILD ASTRO WEBSITE
+# ==================================================
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout repository
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Build Astro project inside frontend folder
+      - name: Build Astro website
+        uses: withastro/action@v6
+        with:
+          path: frontend
+
+        # Sanity environment variables
+        env:
+          VITE_SANITY_PROJECT_ID: ${{ vars.VITE_SANITY_PROJECT_ID }}
+          VITE_SANITY_DATASET: ${{ vars.VITE_SANITY_DATASET }}
+          VITE_SANITY_API_VERSION: ${{ vars.VITE_SANITY_API_VERSION }}
+
+# ==================================================
+# DEPLOY TO GITHUB PAGES
+# ==================================================
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v5
