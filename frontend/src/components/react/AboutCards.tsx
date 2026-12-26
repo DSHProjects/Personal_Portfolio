@@ -60,7 +60,6 @@ function AboutCards() {
     const cards = gsap.utils.toArray<HTMLElement>(".info-card");
 
     gsap.set(root.current, { perspective: 10000 });
-
     const spacing = 190;
     let order = cards.map((_, i) => i);
 
