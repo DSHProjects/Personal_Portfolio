@@ -1,3 +1,4 @@
+
 import type { ProjectCardData } from "./gallery.config";
 import { GALLERY_CONFIG } from "./gallery.config";
 
@@ -39,8 +40,8 @@ function ProjectGallery({ cards }: ProjectGalleryProps) {
       ref={galleryRef}
       className="
         relative w-full overflow-hidden
-        cursor-grab select-none
-        active:cursor-grabbing touch-pan-y
+        cursor-grab active:cursor-grabbing
+        select-none touch-none
       "
       aria-label="Project gallery"
       onPointerDown={handlePointerDown}

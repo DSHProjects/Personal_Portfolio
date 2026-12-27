@@ -382,7 +382,7 @@ export function useProjectGallery(cards: ProjectCardData[]) {
   function handlePointerDown(
     event: ReactPointerEvent<HTMLDivElement>
   ): void {
-    if (event.button !== 0) return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
 
     const target = event.target;
 
