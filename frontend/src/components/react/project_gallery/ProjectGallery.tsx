@@ -45,14 +45,18 @@ function ProjectGallery({ cards }: ProjectGalleryProps) {
         cursor-grab active:cursor-grabbing
         select-none
       "
-      // Preserve vertical page scrolling while handling horizontal dragging.
+      // Preserve vertical scrolling while handling horizontal swipes.
       style={{ touchAction: "pan-y" }}
       aria-label="Project gallery"
+
+      // Desktop pointer interaction.
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
       onLostPointerCapture={handlePointerUp}
+
+      // Prevent accidental navigation after dragging.
       onClickCapture={handleClickCapture}
     >
       <div

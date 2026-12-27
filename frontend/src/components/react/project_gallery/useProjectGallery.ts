@@ -46,15 +46,12 @@ export function useProjectGallery(cards: ProjectCardData[]) {
     velocity: 0,
   });
 
-  // Track the element holding pointer capture.
-  // This preserves normal taps on project links.
-  const pointerCaptureRef = useRef<Element | null>(null);
-
-  // Prevent accidental clicks after dragging.
   const suppressClickRef = useRef(false);
 
   const clickResetTimerRef =
     useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const touchStartYRef = useRef(0);
 
   // ==================================================
   // ANIMATION STATE
@@ -395,23 +392,6 @@ export function useProjectGallery(cards: ProjectCardData[]) {
   }
 
   // ==================================================
-  // POINTER CAPTURE
-  // ==================================================
-
-  function releasePointer(event: ReactPointerEvent<HTMLDivElement>): void {
-    const capturedElement = pointerCaptureRef.current;
-
-    if (
-      capturedElement &&
-      capturedElement.hasPointerCapture(event.pointerId)
-    ) {
-      capturedElement.releasePointerCapture(event.pointerId);
-    }
-
-    pointerCaptureRef.current = null;
-  }
-
-  // ==================================================
   // CLICK PROTECTION
   // ==================================================
 
@@ -434,16 +414,24 @@ export function useProjectGallery(cards: ProjectCardData[]) {
   }
 
   // ==================================================
-  // POINTER INTERACTION
+  // DESKTOP POINTER INTERACTION
   // ==================================================
 
   function handlePointerDown(
     event: ReactPointerEvent<HTMLDivElement>
   ): void {
-    // Only accept the primary pointer.
-    if (!event.isPrimary) return;
+    // Mobile uses native touch events instead.
+    if (event.pointerType === "touch") return;
 
-    if (event.pointerType === "mouse" && event.button !== 0) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+
+    const target = event.target;
+
+    // Allow links and buttons to work normally.
+    if (
+      target instanceof Element &&
+      target.closest("a, button")
+    ) {
       return;
     }
 
@@ -474,26 +462,15 @@ export function useProjectGallery(cards: ProjectCardData[]) {
     isSnappingRef.current = false;
     gsap.killTweensOf(track);
 
-    // Capture links on themselves so normal taps still work.
-    // Other gallery elements capture the pointer on the gallery.
-    const target = event.target;
-
-    const captureTarget =
-      target instanceof Element
-        ? target.closest("a, button") ?? event.currentTarget
-        : event.currentTarget;
-
-    try {
-      captureTarget.setPointerCapture(event.pointerId);
-      pointerCaptureRef.current = captureTarget;
-    } catch {
-      pointerCaptureRef.current = null;
-    }
+    event.currentTarget.setPointerCapture(event.pointerId);
   }
 
   function handlePointerMove(
     event: ReactPointerEvent<HTMLDivElement>
   ): void {
+    // Mobile uses native touch events instead.
+    if (event.pointerType === "touch") return;
+
     const drag = dragRef.current;
     const track = trackRef.current;
 
@@ -537,24 +514,207 @@ export function useProjectGallery(cards: ProjectCardData[]) {
   function handlePointerUp(
     event: ReactPointerEvent<HTMLDivElement>
   ): void {
+    // Mobile uses native touch events instead.
+    if (event.pointerType === "touch") return;
+
     const drag = dragRef.current;
 
     if (!drag.active) return;
 
     drag.active = false;
 
-    // Release pointer capture.
-    releasePointer(event);
+    if (
+      event.currentTarget.hasPointerCapture(event.pointerId)
+    ) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
 
     if (drag.moved) {
-      // Prevent the project link from activating after a drag.
+      // Continue movement using momentum.
+      startMomentum(drag.velocity);
+    }
+
+    drag.moved = false;
+
+    scheduleAutoScroll();
+  }
+
+  function handlePointerCancel(
+    event: ReactPointerEvent<HTMLDivElement>
+  ): void {
+    // Mobile uses native touch events instead.
+    if (event.pointerType === "touch") return;
+
+    const drag = dragRef.current;
+
+    if (!drag.active) return;
+
+    drag.active = false;
+
+    if (
+      event.currentTarget.hasPointerCapture(event.pointerId)
+    ) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+
+    if (drag.moved) {
+      const motion = motionRef.current;
+
+      motion.momentumActive = false;
+      motion.velocity = 0;
+
+      snapToNearest();
+    }
+
+    drag.moved = false;
+
+    scheduleAutoScroll();
+  }
+
+  // ==================================================
+  // NATIVE MOBILE TOUCH INTERACTION
+  // ==================================================
+
+  // ----------------------------------------------
+  // Touch Start
+  // ----------------------------------------------
+
+  function handleTouchStart(event: TouchEvent): void {
+    // Only support one finger at a time.
+    if (event.touches.length !== 1) return;
+
+    const touch = event.touches[0];
+    const track = trackRef.current;
+
+    if (!track) return;
+
+    scheduleAutoScroll();
+
+    const drag = dragRef.current;
+    const motion = motionRef.current;
+
+    // Initialize touch dragging.
+    drag.active = true;
+    drag.moved = false;
+
+    drag.pointerStartX = touch.clientX;
+    drag.trackStartX = getTrackX();
+
+    drag.lastPointerX = touch.clientX;
+    drag.lastPointerTime = performance.now();
+
+    drag.velocity = 0;
+
+    // Store the vertical starting position.
+    touchStartYRef.current = touch.clientY;
+
+    // Stop existing motion.
+    motion.momentumActive = false;
+    motion.velocity = 0;
+
+    isSnappingRef.current = false;
+
+    gsap.killTweensOf(track);
+  }
+
+  // ----------------------------------------------
+  // Touch Move
+  // ----------------------------------------------
+
+  function handleTouchMove(event: TouchEvent): void {
+    const drag = dragRef.current;
+    const track = trackRef.current;
+
+    if (!drag.active || !track) return;
+
+    // Cancel dragging if multiple fingers are introduced.
+    if (event.touches.length !== 1) {
+      handleTouchCancel();
+      return;
+    }
+
+    const touch = event.touches[0];
+
+    const deltaX = touch.clientX - drag.pointerStartX;
+    const deltaY = touch.clientY - touchStartYRef.current;
+
+    // --------------------------------------------
+    // Determine swipe direction
+    // --------------------------------------------
+
+    if (!drag.moved) {
+      const hasPassedThreshold =
+        Math.max(Math.abs(deltaX), Math.abs(deltaY)) >
+        GALLERY_CONFIG.drag.threshold;
+
+      if (!hasPassedThreshold) return;
+
+      // Let the browser handle vertical page scrolling.
+      if (Math.abs(deltaY) > Math.abs(deltaX)) {
+        drag.active = false;
+        drag.moved = false;
+
+        scheduleAutoScroll();
+        return;
+      }
+
+      // Horizontal gesture: take control of the gallery.
+      drag.moved = true;
+    }
+
+    // Prevent the browser from handling horizontal movement.
+    if (event.cancelable) {
+      event.preventDefault();
+    }
+
+    // --------------------------------------------
+    // Move the gallery
+    // --------------------------------------------
+
+    const nextX = normalizeTrackX(
+      drag.trackStartX + deltaX
+    );
+
+    gsap.set(track, {
+      x: nextX,
+    });
+
+    // --------------------------------------------
+    // Calculate touch velocity
+    // --------------------------------------------
+
+    const now = performance.now();
+    const elapsed = now - drag.lastPointerTime;
+
+    if (elapsed > 0) {
+      drag.velocity =
+        ((touch.clientX - drag.lastPointerX) / elapsed) *
+        1000;
+    }
+
+    drag.lastPointerX = touch.clientX;
+    drag.lastPointerTime = now;
+  }
+
+  // ----------------------------------------------
+  // Touch End
+  // ----------------------------------------------
+
+  function handleTouchEnd(): void {
+    const drag = dragRef.current;
+
+    if (!drag.active) return;
+
+    drag.active = false;
+
+    if (drag.moved) {
+      // Prevent accidental project clicks after dragging.
       suppressClickRef.current = true;
 
       if (clickResetTimerRef.current !== null) {
         window.clearTimeout(clickResetTimerRef.current);
       }
 
-      // Automatically reset click protection.
       clickResetTimerRef.current = window.setTimeout(() => {
         suppressClickRef.current = false;
         clickResetTimerRef.current = null;
@@ -569,29 +729,24 @@ export function useProjectGallery(cards: ProjectCardData[]) {
     scheduleAutoScroll();
   }
 
-  // ==================================================
-  // POINTER CANCELLATION
-  // ==================================================
+  // ----------------------------------------------
+  // Touch Cancel
+  // ----------------------------------------------
 
-  function handlePointerCancel(
-    event: ReactPointerEvent<HTMLDivElement>
-  ): void {
+  function handleTouchCancel(): void {
     const drag = dragRef.current;
 
     if (!drag.active) return;
 
     drag.active = false;
 
-    releasePointer(event);
-
-    const motion = motionRef.current;
-
-    // Stop momentum when the browser takes over a touch gesture.
-    motion.momentumActive = false;
-    motion.velocity = 0;
-
-    // Snap back if the user had already moved the gallery.
     if (drag.moved) {
+      const motion = motionRef.current;
+
+      motion.momentumActive = false;
+      motion.velocity = 0;
+
+      // Return to the nearest card.
       snapToNearest();
     }
 
@@ -635,8 +790,12 @@ export function useProjectGallery(cards: ProjectCardData[]) {
 
         const trackRect = track.getBoundingClientRect();
 
+        const firstFrame = frames[0];
+
+        if (!firstFrame) return;
+
         const viewportWidth = gallery.clientWidth;
-        const cardWidth = frames[0].offsetWidth;
+        const cardWidth = firstFrame.offsetWidth;
 
         // Positions are relative to the track.
         const positions = frames.map((frame) => {
@@ -646,8 +805,18 @@ export function useProjectGallery(cards: ProjectCardData[]) {
           );
         });
 
+        const firstPosition = positions[0];
+        const secondSetPosition = positions[cards.length];
+
+        if (
+          firstPosition === undefined ||
+          secondSetPosition === undefined
+        ) {
+          return;
+        }
+
         const setWidth =
-          positions[cards.length] - positions[0];
+          secondSetPosition - firstPosition;
 
         if (!cardWidth || !setWidth) return;
 
@@ -808,14 +977,12 @@ export function useProjectGallery(cards: ProjectCardData[]) {
         }
 
         // Update scaling on every frame.
-        // This works during autoplay, dragging, momentum,
-        // and the snapping animation.
         updateCardScales(deltaSeconds);
       }
 
-      // --------------------------------------------
-      // Start carousel
-      // --------------------------------------------
+      // ==================================================
+      // START CAROUSEL
+      // ==================================================
 
       measureCarousel();
 
@@ -834,25 +1001,70 @@ export function useProjectGallery(cards: ProjectCardData[]) {
 
       resizeObserver.observe(gallery);
 
-      // Register event listeners.
+      // --------------------------------------------
+      // Register event listeners
+      // --------------------------------------------
+
+      // Desktop wheel interaction.
       gallery.addEventListener("wheel", handleWheel, {
         passive: false,
       });
 
+      // Native mobile touch interactions.
+      gallery.addEventListener("touchstart", handleTouchStart, {
+        passive: true,
+      });
+
+      gallery.addEventListener("touchmove", handleTouchMove, {
+        passive: false,
+      });
+
+      gallery.addEventListener("touchend", handleTouchEnd, {
+        passive: true,
+      });
+
+      gallery.addEventListener("touchcancel", handleTouchCancel, {
+        passive: true,
+      });
+
+      // GSAP animation ticker.
       gsap.ticker.add(updateMotion);
 
-      // --------------------------------------------
-      // Cleanup
-      // --------------------------------------------
+      // ==================================================
+      // CLEANUP
+      // ==================================================
 
       return () => {
         resizeObserver.disconnect();
 
+        // Remove wheel listener.
         gallery.removeEventListener(
           "wheel",
           handleWheel
         );
 
+        // Remove native touch listeners.
+        gallery.removeEventListener(
+          "touchstart",
+          handleTouchStart
+        );
+
+        gallery.removeEventListener(
+          "touchmove",
+          handleTouchMove
+        );
+
+        gallery.removeEventListener(
+          "touchend",
+          handleTouchEnd
+        );
+
+        gallery.removeEventListener(
+          "touchcancel",
+          handleTouchCancel
+        );
+
+        // Remove animation ticker.
         gsap.ticker.remove(updateMotion);
 
         clearIdleTimer();
@@ -863,8 +1075,6 @@ export function useProjectGallery(cards: ProjectCardData[]) {
         }
 
         suppressClickRef.current = false;
-
-        pointerCaptureRef.current = null;
 
         gsap.killTweensOf(track);
       };
