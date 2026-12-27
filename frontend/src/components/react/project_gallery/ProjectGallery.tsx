@@ -24,6 +24,8 @@ function ProjectGallery({ cards }: ProjectGalleryProps) {
     handlePointerDown,
     handlePointerMove,
     handlePointerUp,
+    handlePointerCancel,
+    handleClickCapture,
   } = useProjectGallery(cards);
 
   // Don't render an empty gallery.
@@ -41,13 +43,17 @@ function ProjectGallery({ cards }: ProjectGalleryProps) {
       className="
         relative w-full overflow-hidden
         cursor-grab active:cursor-grabbing
-        select-none touch-none
+        select-none
       "
+      // Preserve vertical page scrolling while handling horizontal dragging.
+      style={{ touchAction: "pan-y" }}
       aria-label="Project gallery"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
+      onLostPointerCapture={handlePointerUp}
+      onClickCapture={handleClickCapture}
     >
       <div
         ref={trackRef}

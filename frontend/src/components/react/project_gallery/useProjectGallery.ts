@@ -1,5 +1,11 @@
+
 import { useRef } from "react";
-import type { PointerEvent as ReactPointerEvent } from "react";
+
+import type {
+  PointerEvent as ReactPointerEvent,
+  MouseEvent as ReactMouseEvent,
+} from "react";
+
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
@@ -18,16 +24,17 @@ gsap.registerPlugin(useGSAP);
 // ==================================================
 
 export function useProjectGallery(cards: ProjectCardData[]) {
-  // ----------------------------------------------
-  // DOM references
-  // ----------------------------------------------
+
+  // ==================================================
+  // DOM REFERENCES
+  // ==================================================
 
   const galleryRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
-  // ----------------------------------------------
-  // Interaction state
-  // ----------------------------------------------
+  // ==================================================
+  // INTERACTION STATE
+  // ==================================================
 
   const dragRef = useRef<DragState>({
     active: false,
@@ -39,9 +46,19 @@ export function useProjectGallery(cards: ProjectCardData[]) {
     velocity: 0,
   });
 
-  // ----------------------------------------------
-  // Animation state
-  // ----------------------------------------------
+  // Track the element holding pointer capture.
+  // This preserves normal taps on project links.
+  const pointerCaptureRef = useRef<Element | null>(null);
+
+  // Prevent accidental clicks after dragging.
+  const suppressClickRef = useRef(false);
+
+  const clickResetTimerRef =
+    useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // ==================================================
+  // ANIMATION STATE
+  // ==================================================
 
   const motionRef = useRef<MotionState>({
     velocity: 0,
@@ -50,11 +67,13 @@ export function useProjectGallery(cards: ProjectCardData[]) {
   });
 
   const isSnappingRef = useRef(false);
-  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // ----------------------------------------------
-  // Measurements
-  // ----------------------------------------------
+  const idleTimerRef =
+    useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // ==================================================
+  // MEASUREMENTS
+  // ==================================================
 
   const measurementsRef = useRef<Measurements>({
     positions: [],
@@ -63,9 +82,9 @@ export function useProjectGallery(cards: ProjectCardData[]) {
     viewportWidth: 0,
   });
 
-  // ----------------------------------------------
-  // Card references
-  // ----------------------------------------------
+  // ==================================================
+  // CARD REFERENCES
+  // ==================================================
 
   const cardFramesRef = useRef<HTMLElement[]>([]);
   const cardElementsRef = useRef<HTMLElement[]>([]);
@@ -376,21 +395,55 @@ export function useProjectGallery(cards: ProjectCardData[]) {
   }
 
   // ==================================================
+  // POINTER CAPTURE
+  // ==================================================
+
+  function releasePointer(event: ReactPointerEvent<HTMLDivElement>): void {
+    const capturedElement = pointerCaptureRef.current;
+
+    if (
+      capturedElement &&
+      capturedElement.hasPointerCapture(event.pointerId)
+    ) {
+      capturedElement.releasePointerCapture(event.pointerId);
+    }
+
+    pointerCaptureRef.current = null;
+  }
+
+  // ==================================================
+  // CLICK PROTECTION
+  // ==================================================
+
+  function handleClickCapture(
+    event: ReactMouseEvent<HTMLDivElement>
+  ): void {
+    // Allow normal clicks unless the gallery was dragged.
+    if (!suppressClickRef.current) return;
+
+    // Prevent accidental navigation after dragging.
+    event.preventDefault();
+    event.stopPropagation();
+
+    suppressClickRef.current = false;
+
+    if (clickResetTimerRef.current !== null) {
+      window.clearTimeout(clickResetTimerRef.current);
+      clickResetTimerRef.current = null;
+    }
+  }
+
+  // ==================================================
   // POINTER INTERACTION
   // ==================================================
 
   function handlePointerDown(
     event: ReactPointerEvent<HTMLDivElement>
   ): void {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
+    // Only accept the primary pointer.
+    if (!event.isPrimary) return;
 
-    const target = event.target;
-
-    // Allow links and buttons to work normally.
-    if (
-      target instanceof Element &&
-      target.closest("a, button")
-    ) {
+    if (event.pointerType === "mouse" && event.button !== 0) {
       return;
     }
 
@@ -421,7 +474,21 @@ export function useProjectGallery(cards: ProjectCardData[]) {
     isSnappingRef.current = false;
     gsap.killTweensOf(track);
 
-    event.currentTarget.setPointerCapture(event.pointerId);
+    // Capture links on themselves so normal taps still work.
+    // Other gallery elements capture the pointer on the gallery.
+    const target = event.target;
+
+    const captureTarget =
+      target instanceof Element
+        ? target.closest("a, button") ?? event.currentTarget
+        : event.currentTarget;
+
+    try {
+      captureTarget.setPointerCapture(event.pointerId);
+      pointerCaptureRef.current = captureTarget;
+    } catch {
+      pointerCaptureRef.current = null;
+    }
   }
 
   function handlePointerMove(
@@ -476,14 +543,56 @@ export function useProjectGallery(cards: ProjectCardData[]) {
 
     drag.active = false;
 
-    if (
-      event.currentTarget.hasPointerCapture(event.pointerId)
-    ) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
+    // Release pointer capture.
+    releasePointer(event);
 
     if (drag.moved) {
+      // Prevent the project link from activating after a drag.
+      suppressClickRef.current = true;
+
+      if (clickResetTimerRef.current !== null) {
+        window.clearTimeout(clickResetTimerRef.current);
+      }
+
+      // Automatically reset click protection.
+      clickResetTimerRef.current = window.setTimeout(() => {
+        suppressClickRef.current = false;
+        clickResetTimerRef.current = null;
+      }, 500);
+
+      // Continue movement using momentum.
       startMomentum(drag.velocity);
+    }
+
+    drag.moved = false;
+
+    scheduleAutoScroll();
+  }
+
+  // ==================================================
+  // POINTER CANCELLATION
+  // ==================================================
+
+  function handlePointerCancel(
+    event: ReactPointerEvent<HTMLDivElement>
+  ): void {
+    const drag = dragRef.current;
+
+    if (!drag.active) return;
+
+    drag.active = false;
+
+    releasePointer(event);
+
+    const motion = motionRef.current;
+
+    // Stop momentum when the browser takes over a touch gesture.
+    motion.momentumActive = false;
+    motion.velocity = 0;
+
+    // Snap back if the user had already moved the gallery.
+    if (drag.moved) {
+      snapToNearest();
     }
 
     drag.moved = false;
@@ -507,7 +616,6 @@ export function useProjectGallery(cards: ProjectCardData[]) {
       // --------------------------------------------
 
       function measureCarousel(): void {
-        
         if (!track || !gallery) return;
 
         const frames = Array.from(
@@ -749,6 +857,15 @@ export function useProjectGallery(cards: ProjectCardData[]) {
 
         clearIdleTimer();
 
+        if (clickResetTimerRef.current !== null) {
+          window.clearTimeout(clickResetTimerRef.current);
+          clickResetTimerRef.current = null;
+        }
+
+        suppressClickRef.current = false;
+
+        pointerCaptureRef.current = null;
+
         gsap.killTweensOf(track);
       };
     },
@@ -770,5 +887,7 @@ export function useProjectGallery(cards: ProjectCardData[]) {
     handlePointerDown,
     handlePointerMove,
     handlePointerUp,
+    handlePointerCancel,
+    handleClickCapture,
   };
 }
