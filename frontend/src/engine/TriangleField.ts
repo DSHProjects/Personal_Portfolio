@@ -151,12 +151,13 @@ export class TriangleField {
   /* Update + Draw                                    */
   /* ------------------------------------------------ */
 
-  update(mouse: { x: number; y: number }) {
-
+  update(mouse: { x: number; y: number }): boolean {
+    let isAnimating = false;
     for (const tri of this.triangles) {
-      tri.update(mouse);
+      isAnimating = tri.update(mouse) || isAnimating;
     }
 
+    return isAnimating;
   }
 
   draw(ctx: CanvasRenderingContext2D) {

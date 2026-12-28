@@ -1,4 +1,3 @@
-
 import { useRef, useEffect } from "react";
 
 import { Camera } from "../../engine/Camera.ts";
@@ -23,7 +22,7 @@ function EffectWIP() {
     if (!ctx) return;
 
     let fields: TriangleField[] = [];
-    let animationId = 0;
+    let animationId: number | null = null;
 
     /* -------------------------------- */
     /* Canvas Setup                     */
@@ -32,7 +31,7 @@ function EffectWIP() {
     function resizeCanvas() {
       if (!container) return;
       const rect = container.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
       canvas!.width = rect.width * dpr;
       canvas!.height = rect.height * dpr;
@@ -43,19 +42,21 @@ function EffectWIP() {
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       fields = createTriangleFields(canvas!, CAMERA);
+      requestRender();
     }
 
     /* -------------------------------- */
     /* Mouse Tracking                   */
     /* -------------------------------- */
 
-    function handleMouseMove(event: MouseEvent) {
+    function handlePointerMove(event: PointerEvent) {
       const rect = canvas!.getBoundingClientRect();
 
       mouseRef.current = {
         x: event.clientX - rect.left,
         y: event.clientY - rect.top,
       };
+      requestRender();
     }
 
     /* -------------------------------- */
@@ -63,16 +64,25 @@ function EffectWIP() {
     /* -------------------------------- */
 
     function render() {
+      animationId = null;
+
       const rect = canvas!.getBoundingClientRect();
 
       ctx!.clearRect(0, 0, rect.width, rect.height);
 
+      let isAnimating = false;
       for (const field of fields) {
-        field.update(mouseRef.current);
+        isAnimating = field.update(mouseRef.current) || isAnimating;
         field.draw(ctx!);
       }
 
-      animationId = requestAnimationFrame(render);
+      if (isAnimating) requestRender();
+    }
+
+    function requestRender() {
+      if (animationId === null) {
+        animationId = requestAnimationFrame(render);
+      }
     }
 
     /* -------------------------------- */
@@ -83,21 +93,20 @@ function EffectWIP() {
 
     resizeObserver.observe(container);
 
-    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("pointermove", handlePointerMove);
 
     resizeCanvas();
-    render();
 
     /* -------------------------------- */
     /* Cleanup                          */
     /* -------------------------------- */
 
     return () => {
-      cancelAnimationFrame(animationId);
+      if (animationId !== null) cancelAnimationFrame(animationId);
 
       resizeObserver.disconnect();
 
-      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("pointermove", handlePointerMove);
 
       fields = [];
     };

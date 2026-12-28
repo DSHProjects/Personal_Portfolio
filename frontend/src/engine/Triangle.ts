@@ -46,32 +46,26 @@ export class Triangle {
     this.camera = camera;
   }
 
-  update(mouse: Vertex2D) {
-
-    const mouse3D = {
-      x: -mouse.x,
-      y: mouse.y,
-      z: this.camera.z
-    };
-
-    const dir = {
-      x: mouse3D.x + this.position.x,
-      y: mouse3D.y - this.position.y,
-      z: mouse3D.z
-    };
-
-    const distance = Math.sqrt(dir.x ** 2 + dir.y ** 2);
+  update(mouse: Vertex2D): boolean {
+    const dirX = this.position.x - mouse.x;
+    const dirY = mouse.y - this.position.y;
+    const distanceSquared = dirX ** 2 + dirY ** 2;
 
     let targetX = 0;
     let targetY = 0;
 
-    if (distance < this.interactionRadius) {
-      targetY = Math.atan2(-dir.x, dir.z);
-      targetX = Math.atan2(dir.y, dir.z);
+    if (distanceSquared < this.interactionRadius ** 2) {
+      targetY = Math.atan2(-dirX, this.camera.z);
+      targetX = Math.atan2(dirY, this.camera.z);
     }
 
     this.angleY += (targetY - this.angleY) * this.smoothing;
     this.angleX += (targetX - this.angleX) * this.smoothing;
+
+    return (
+      Math.abs(targetY - this.angleY) > 0.001 ||
+      Math.abs(targetX - this.angleX) > 0.001
+    );
   }
 
   draw(ctx: CanvasRenderingContext2D) {
